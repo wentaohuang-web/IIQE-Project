@@ -1,0 +1,201 @@
+<!-- 自定义导航栏 -->
+<view class="custom-navbar" style="height: {{navBarHeight}}px; padding-top: {{statusBarHeight}}px;">
+  <view class="nav-content" style="height: 44px;">
+    <view class="nav-back" bindtap="onBack">
+      <view class="back-arrow"></view>
+    </view>
+    <view class="nav-title">{{course.title}}</view>
+  </view>
+</view>
+
+<!-- 考试已结束 - 重置周期横幅 -->
+<view class="retake-banner" wx:if="{{course.daysLeft < 0}}" bindtap="onResetCourse" style="margin-top: {{navBarHeight}}px;">
+  <text class="retake-text">{{texts.retakeBanner || '⚠️ 考试已结束？点击开启新一轮备考'}}</text>
+  <text class="retake-arrow">></text>
+</view>
+
+<!-- 主内容区域 (不再需要设置顶部内边距) -->
+<view class="container" style="padding-top: {{course.daysLeft < 0 ? 16 : (navBarHeight + 16)}}px;">
+  
+  <!-- 1. 课程信息与进度概览 -->
+  <view class="course-card">
+    <view class="card-header">
+      <!-- 书籍封面 -->
+      <image class="book-cover" src="{{course.thumbnail || defaultCourseThumbnail}}" mode="aspectFill" binderror="onCourseThumbnailError"></image>
+      
+      <!-- 卡片右侧信息 -->
+      <view class="card-info">
+        <!-- 标题行：课程名 + 修改按钮 -->
+        <view class="title-row">
+          <text class="course-title">{{course.title}}</text>
+          <view class="edit-btn" bindtap="onTapEditCourse">
+            <text>{{texts.editDateBtn || '修改考期'}}</text>
+          </view>
+        </view>
+        
+        <!-- 考试倒计时 -->
+        <view class="countdown-row">
+          <text class="countdown-text">{{texts.countdownPrefix || '距离考试还有'}} <text class="highlight-days">{{course.daysLeft}}</text> {{texts.countdownSuffix || '天'}}</text>
+        </view>
+
+        <!-- 进度概览 -->
+        <view class="progress-container">
+          <view class="progress-bar">
+            <!-- 动态计算进度条宽度 -->
+            <view class="progress-fill" style="width: {{(course.progress / course.total) * 100}}%;"></view>
+          </view>
+          <view class="stats-row">
+            <text class="stat-text">{{texts.progressPrefix || '已掌握'}} {{course.progress}} / {{course.total}} {{texts.progressSuffix || '题'}}</text>
+            <text class="stat-percent">{{(course.progress / course.total) * 100}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 实时预测分 (红绿灯反馈: red/orange/green) -->
+  <view class="score-dashboard {{prediction.status}}">
+    <view class="score-header">{{texts.scoreTitle || '实时预测分'}}</view>
+    <view class="score-body">
+      <text class="score-value">{{prediction.score}}</text>
+      <text class="score-unit">{{texts.scoreUnit || '分'}}</text>
+    </view>
+    <view class="score-footer">{{prediction.message}}</view>
+  </view>
+
+  <!-- 3. 今日任务 -->
+  <view class="section-header">
+    <text>{{texts.planTitle || '今日任务'}}</text>
+  </view>
+  <view class="plan-stats">
+    <view class="plan-item">
+      <text class="plan-label">{{texts.planDue || '待复习 (Due)'}}</text>
+      <view class="plan-value-row">
+        <text class="plan-num">{{dailyPlan.dueCount}}</text>
+        <text class="plan-total">{{texts.planUnit || '题'}}</text>
+      </view>
+    </view>
+    <view class="plan-item">
+      <text class="plan-label">{{texts.planNew || '新题配额 (New)'}}</text>
+      <view class="plan-value-row">
+        <text class="plan-num">{{dailyPlan.newCount}}</text>
+        <text class="plan-total">{{texts.planUnit || '题'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 操作按钮 -->
+  <view class="action-buttons">
+    <button class="primary-btn" hover-class="btn-hover" bindtap="startStudy">{{texts.studyBtn || '智能刷题'}}</button>
+  </view>
+
+  <!-- 5. 核心功能 -->
+  <view class="section-header">
+    <text>{{texts.coreFeaturesTitle || '核心功能'}}</text>
+  </view>
+  <view class="feature-grid">
+    <view class="grid-item" wx:for="{{features}}" wx:key="id" bindtap="onTapFeature" data-action="{{item.action}}">
+      <view class="icon-wrapper">
+        <text class="grid-icon">{{item.icon}}</text>
+        <view wx:if="{{item.badge}}" class="badge {{item.badgeType}}">{{item.badge}}</view>
+      </view>
+      <text class="grid-label">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 6. 备考资料 (动态渲染) -->
+  <view class="section-header" style="margin-top: 16rpx;">
+    <text>{{texts.resourcesTitle || '备考资料'}}</text>
+  </view>
+  <view class="resource-grid">
+    <view class="resource-item" wx:for="{{resources}}" wx:key="id" bindtap="onTapFeature" data-action="{{item.action}}">
+      <view class="resource-icon-wrapper {{item.bgColor}}">
+        <text class="resource-icon">{{item.icon}}</text>
+      </view>
+      <text class="resource-label">{{item.name}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 考期日历弹窗 -->
+<view class="modal-mask {{showExamModal ? 'show' : ''}}" bindtap="closeExamModal">
+  <view class="calendar-modal" catchtap="stopProgation" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="modal-header">
+      <text class="modal-title">{{calendarMode === 'edit' ? (calendarTexts.modalTitleEdit || '修改考期') : (calendarTexts.modalTitleView || '最新考期')}}</text>
+      <view class="close-btn" bindtap="closeExamModal">×</view>
+    </view>
+
+    <view class="calendar-header">
+      <view class="arrow" bindtap="prevMonth">‹</view>
+      <view class="current-month">{{currentYear}}年{{currentMonth}}月</view>
+      <view class="arrow" bindtap="nextMonth">›</view>
+    </view>
+
+    <view class="calendar-legend">
+      <view class="legend-item"><view class="legend-dot computer"></view><text>{{calendarTexts.legendComputer || '机考'}}</text></view>
+      <view class="legend-item"><view class="legend-dot written"></view><text>{{calendarTexts.legendWritten || '笔试'}}</text></view>
+      <view class="legend-item"><view class="legend-dot both"></view><text>{{calendarTexts.legendBoth || '两种都有'}}</text></view>
+    </view>
+
+    <view class="weekdays">
+      <text>日</text><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text>
+    </view>
+
+    <view class="days-grid">
+      <view class="day-cell {{item.empty ? 'empty' : ''}} {{item.date === selectedDate ? 'selected' : ''}} {{item.hasExam ? 'has-exam' : ''}} {{item.examType}}"
+            wx:for="{{calendarDays}}" wx:key="index"
+            bindtap="selectDate" data-date="{{item.date}}" data-type="{{item.examType}}">
+        <text wx:if="{{!item.empty}}">{{item.day}}</text>
+        <view class="dot {{item.examType}}" wx:if="{{item.hasExam}}"></view>
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="exam-details">
+      <!-- 编辑模式控制区 -->
+      <view wx:if="{{calendarMode === 'edit'}}" class="edit-bar">
+        <view class="selected-date-display">
+          <text>{{calendarTexts.selectedDatePrefix || '选定日期：'}}{{selectedDate || (calendarTexts.noDateSelected || '请选择')}}</text>
+        </view>
+        <button class="confirm-date-btn {{!selectedDate ? 'disabled':''}}" disabled="{{!selectedDate}}" bindtap="confirmExamDate">{{calendarTexts.confirmBtn || '确认修改'}}</button>
+      </view>
+
+      <block wx:if="{{selectedSlots}}">
+        <view class="detail-label">{{calendarTexts.govArrangement || '该日官方安排:'}}</view>
+        <view wx:if="{{selectedSlots.computer && selectedSlots.computer.length > 0}}" class="exam-type-group">
+          <view class="type-title computer">{{calendarTexts.typeComputer || '机考 (Computer Exam)'}}</view>
+          <view class="slot-item" wx:for="{{selectedSlots.computer}}" wx:key="time">
+            <view class="slot-time">{{item.time}}</view>
+            <view class="slot-loc">{{item.location}}</view>
+          </view>
+        </view>
+        <view wx:if="{{selectedSlots.written && selectedSlots.written.length > 0}}" class="exam-type-group">
+          <view class="type-title written">{{calendarTexts.typeWritten || '笔试 (Written Exam)'}}</view>
+          <view class="slot-item" wx:for="{{selectedSlots.written}}" wx:key="time">
+            <view class="slot-time">{{item.time}}</view>
+            <view class="slot-loc">{{item.location}}</view>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="no-exam">
+        <block wx:if="{{calendarMode === 'view'}}">
+          <text wx:if="{{selectedDate}}">{{calendarTexts.noExamViewDetail || '该日期暂无官方考试安排'}}</text>
+          <text wx:else>{{calendarTexts.noExamViewDefault || '请选择日期查看安排'}}</text>
+        </block>
+        <block wx:else>
+          <!-- 编辑模式下，如果选中了日期但无官方安排，提示用户主要以自选为准 -->
+          <text wx:if="{{selectedDate}}" style="font-size: 24rpx; color: #999;">{{calendarTexts.noExamEditDetail || '该日期暂无官方考试安排，确认为自选日期？'}}</text>
+          <text wx:else>{{calendarTexts.noExamEditDefault || '请在日历上选择您的考试日期'}}</text>
+        </block>
+      </view>
+      
+      <!-- 免责声明 -->
+      <view class="disclaimer">
+        <text>{{calendarTexts.disclaimer || '温馨提示：考位随报名人数动态变动，报满即止。本考期表仅供参考，实际可报名额请以官方公布为准。'}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+  <!-- 登录与注册弹窗组件 -->
+  <login-modal id="loginModal" showModal="{{isLoginModalShow}}" modalConfig="{{modalConfig}}" bind:loginSuccess="onLoginSuccess" bind:loginCancel="onLoginCancel" bind:showRegister="showRegister"></login-modal>
+  <register-modal id="registerModal" showModal="{{isRegisterModalShow}}" modalConfig="{{modalConfig}}" bind:registerSuccess="onRegisterSuccess" bind:showLogin="showLogin"></register-modal>

@@ -1,0 +1,167 @@
+<view class="container">
+  <!-- 考试中 -->
+  <block wx:if="{{!isSubmitted}}">
+    <!-- 顶部信息栏 -->
+    <view class="header">
+      <block wx:if="{{!isReviewMode}}">
+        <view class="timer {{timeLeft < 300 ? 'danger' : ''}}">
+          <text class="icon">⏱</text>
+          <text>{{timeDisplay}}</text>
+        </view>
+        <view class="progress">{{currentIndex + 1}} / {{totalCount}}</view>
+        <view class="submit-btn" bindtap="onSubmitExam">交卷</view>
+      </block>
+      <block wx:else>
+        <view class="review-title">考试复盘报告</view>
+        <view class="progress">{{currentIndex + 1}} / {{totalCount}}</view>
+        <view class="back-btn" bindtap="onExitReview">返回成绩</view>
+      </block>
+    </view>
+
+    <!-- 题目区域 -->
+    <view class="study-area">
+      <swiper class="exam-swiper" current="{{currentIndex}}" bindchange="onSwiperChange" duration="{{swiperDuration}}">
+        <swiper-item wx:for="{{questions}}" wx:key="id" wx:for-item="q" wx:for-index="idx">
+          <!-- 核心魔法：只渲染当前处于可视范围内的 3 个题目 -->
+          <block wx:if="{{idx >= currentIndex - 1 && idx <= currentIndex + 1}}">
+            <scroll-view scroll-y class="question-scroll">
+              <view class="question-card">
+                <view class="question-header">
+                  <view class="header-left">
+                    <text class="tag">单选</text>
+                    <text class="chapter">第 {{q.chapter_id}} 章</text>
+                  </view>
+                  <view class="header-right">
+                    <view class="btn-report" catchtap="onReportError">报错</view>
+                  </view>
+                </view>
+                <view class="question-content">{{q.content}}</view>
+
+                <!-- 选项区域 -->
+                <view class="options-list">
+                  <view 
+                    class="option-item {{opt.selected && !isReviewMode ? 'selected' : ''}} {{isReviewMode ? opt.status : ''}}" 
+                    wx:for="{{q.options}}" 
+                    wx:for-item="opt"
+                    wx:key="optIdx"
+                    wx:for-index="optIdx"
+                    bindtap="onSelectOption"
+                    data-qindex="{{idx}}"
+                    data-optindex="{{optIdx}}"
+                  >
+                    <view class="option-prefix">{{opt.prefix}}</view>
+                    <view class="option-text">{{opt.text}}</view>
+                    <!-- 复盘模式下的对号与错号标志 -->
+                    <block wx:if="{{isReviewMode}}">
+                      <view class="option-icon" wx:if="{{opt.status === 'correct'}}">✓</view>
+                      <view class="option-icon" wx:if="{{opt.status === 'wrong'}}">✗</view>
+                    </block>
+                  </view>
+                </view>
+
+                <!-- 解析区域 (仅在复盘模式下展示) -->
+                <view class="analysis-card" wx:if="{{isReviewMode}}">
+                  <view class="analysis-header">
+                    <text class="title">答案解析</text>
+                    <text class="correct-answer">正确答案: {{q.displayAnswer}}</text>
+                    <text class="user-answer {{questionGrid[idx].selectedPrefix === q.displayAnswer ? 'text-green' : 'text-red'}}">
+                       您的答案: {{questionGrid[idx].selectedPrefix || '未作答'}}
+                    </text>
+                  </view>
+                  <view class="analysis-content">{{q.analysis || '暂无解析'}}</view>
+                </view>
+              </view>
+            </scroll-view>
+          </block>
+        </swiper-item>
+      </swiper>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="action-bar">
+      <button class="btn-nav" bindtap="onPrevQuestion" disabled="{{currentIndex === 0}}">上一题</button>
+      <view class="btn-grid" bindtap="onToggleGrid">
+        <text class="icon">🎛</text>
+        <text>答题卡</text>
+      </view>
+      <button class="btn-nav primary" bindtap="onNextQuestion" disabled="{{currentIndex === totalCount - 1}}">下一题</button>
+    </view>
+
+    <!-- 答题卡弹窗 -->
+    <view class="grid-modal {{showGrid ? 'show' : ''}}" bindtap="onToggleGrid">
+      <view class="grid-content" catchtap="stopProgation">
+        <view class="grid-header">
+          <text>答题卡</text>
+          <text class="close" bindtap="onToggleGrid">×</text>
+        </view>
+        <block wx:if="{{!isReviewMode}}">
+          <view class="grid-legend">
+            <view class="legend-item"><view class="dot answered"></view>已答</view>
+            <view class="legend-item"><view class="dot unanswered"></view>未答</view>
+            <view class="legend-item"><view class="dot current"></view>当前</view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="grid-legend">
+            <view class="legend-item"><view class="dot correct-bg"></view>答对</view>
+            <view class="legend-item"><view class="dot wrong-bg"></view>答错/未答</view>
+            <view class="legend-item"><view class="dot current"></view>当前</view>
+          </view>
+        </block>
+
+        <scroll-view scroll-y class="grid-scroll">
+          <view class="grid-box">
+            <view 
+              class="grid-item {{!isReviewMode && item.answered ? 'answered' : ''}} {{isReviewMode && item.selectedPrefix === questions[index].displayAnswer ? 'correct-bg' : ''}} {{isReviewMode && item.selectedPrefix !== questions[index].displayAnswer ? 'wrong-bg' : ''}} {{index === currentIndex ? 'current' : ''}}" 
+              wx:for="{{questionGrid}}" 
+              wx:key="index"
+              bindtap="onJumpToQuestion"
+              data-index="{{index}}"
+            >
+              {{index + 1}}
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 考试结果页 -->
+  <block wx:else>
+    <view class="result-card">
+      <view class="score-circle {{score >= passScore ? 'pass' : 'fail'}}">
+        <text class="score-num">{{score}}</text>
+        <text class="score-unit">分</text>
+      </view>
+      <view class="result-status">{{score >= passScore ? '恭喜通过！' : '遗憾未通过'}}</view>
+      
+      <view class="stats-row">
+        <view class="stats-item">
+          <text class="num">{{totalCount}}</text>
+          <text class="label">总题数</text>
+        </view>
+        <view class="stats-item">
+          <text class="num correct">{{correctCount}}</text>
+          <text class="label">答对</text>
+        </view>
+        <view class="stats-item">
+          <text class="num wrong">{{totalCount - correctCount}}</text>
+          <text class="label">答错/未答</text>
+        </view>
+      </view>
+
+      <view class="result-actions">
+        <button class="btn-review" bindtap="onReviewMistakes">查看错题解析</button>
+        <button class="btn-home" bindtap="onBackToHome">返回首页</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 升级提示弹窗组件 -->
+  <upgrade-modal
+    id="upgradeModal"
+    showModal="{{isUpgradeModalShow}}"
+    bind:modalUpgradeClose="onUpgradeClose"
+  ></upgrade-modal>
+
+</view>

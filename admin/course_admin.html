@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科目与章节 - IIQE千题刷后台管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/ruoyi.css">
+    <script src="js/api.js"></script>
+</head>
+<body class="bg-[#f0f2f5] overflow-hidden text-[14px]">
+<div class="flex h-screen w-full">
+    
+    <!-- Sidebar -->
+    <script src="js/sidebar.js"></script>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f3f4f7]">
+        <!-- Header -->
+        <header class="h-[50px] bg-white shadow-[0_1px_4px_rgba(0,21,41,0.08)] flex justify-between px-4 z-10 shrink-0">
+            <div class="flex items-center">
+                <div class="cursor-pointer text-[#5a5e66] hover:bg-[#f9f9f9] p-2 text-[20px] rounded"><i class="fas fa-outdent"></i></div>
+                <div class="ml-4 text-[14px]">
+                    <span class="text-[#97a8be]">首页 /</span> <span class="text-[#303133]">科目与章节</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 pr-2">
+                <div class="flex items-center cursor-pointer ml-2">
+                    <img alt="Admin Avatar" src="https://ui-avatars.com/api/?name=Admin&background=1890ff&color=fff" class="w-[40px] h-[40px] rounded-[10px]">
+                </div>
+            </div>
+        </header>
+
+        <!-- Tags View -->
+        <div class="h-[34px] flex items-center bg-white border-b border-[#d8dce5] shadow-[0_1px_3px_0_rgba(0,0,0,0.12)] px-4 space-x-1 shrink-0 overflow-x-auto text-[12px]">
+            <a href="index_admin.html" class="inline-flex items-center px-3 py-1 bg-white text-[#495060] border border-[#d8dce5] rounded-sm hover:bg-[#f2f2f2]">首页</a>
+            <a href="course_admin.html" class="inline-flex items-center px-3 py-1 bg-[#42b983] text-white border border-[#42b983] rounded-sm">
+                <span class="w-2 h-2 rounded-full bg-white mr-2"></span> 科目与章节
+                <i class="fas fa-times ml-2 text-[10px] hover:bg-white hover:text-[#42b983] rounded-full p-[2px]"></i>
+            </a>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-[20px] bg-[#f3f4f7]">
+
+            <div class="bg-white rounded-[4px] shadow-sm p-[20px] border border-[#ebeef5] max-w-6xl">
+                <!-- Tabs Header -->
+                <div class="el-tabs">
+                    <div class="el-tabs__header">
+                        <div class="el-tabs__nav">
+                            <div class="el-tabs__item is-active" onclick="switchTab(0)" aria-label="课程管理">1. 课程管理 (大类)</div>
+                            <div class="el-tabs__item" onclick="switchTab(1)" aria-label="科目管理">2. 科目管理 (具体科目)</div>
+                            <div class="el-tabs__item" onclick="switchTab(2)" aria-label="章节管理">3. 章节管理 (章节&权重)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab 1: 课程管理 -->
+                    <div class="el-tab-pane is-active" id="tab-0">
+                        <div class="flex justify-between items-center mb-[15px]">
+                            <div class="flex items-center">
+                                <span class="text-[13px] text-[#909399]">对应小程序中的大类考试（如“香港保险中介人考”等），对应配置文件中的 companies 实体</span>
+                            </div>
+                            <div>
+                                <button class="el-button el-button--primary" onclick="openDialog('courseDialog', '新增课程')"><i class="fas fa-plus mr-1"></i> 新增课程</button>
+                            </div>
+                        </div>
+                        <table class="w-full text-left el-table border border-[#ebeef5]">
+                            <thead>
+                                <tr>
+                                    <th class="pl-[20px] w-[15%]">课程 ID</th>
+                                    <th class="w-[25%]">课程名称 / 领域</th>
+                                    <th class="w-[20%]">英文标识 (code)</th>
+                                    <th class="text-center w-[15%]">上架/下架</th>
+                                    <th class="w-[15%]">创建时间</th>
+                                    <th class="text-center w-[10%]">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courseTableBody">
+                                <tr>
+                                    <td class="pl-[20px]">course_001</td>
+                                    <td class="font-medium">香港保险中介人考试</td>
+                                    <td>IIQE</td>
+                                    <td class="text-center">
+                                        <div class="el-switch is-checked" onclick="this.classList.toggle('is-checked')">
+                                            <span class="el-switch__core"></span>
+                                        </div>
+                                    </td>
+                                    <td class="text-[#909399]">2023-10-01</td>
+                                    <td class="text-center">
+                                        <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="openDialog('courseDialog', '编辑课程')"><i class="fas fa-edit"></i></button>
+                                        <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px]">course_002</td>
+                                    <td class="font-medium">强制性公积金中介人考试</td>
+                                    <td>MPF</td>
+                                    <td class="text-center">
+                                        <div class="el-switch is-checked" onclick="this.classList.toggle('is-checked')">
+                                            <span class="el-switch__core"></span>
+                                        </div>
+                                    </td>
+                                    <td class="text-[#909399]">2023-10-05</td>
+                                    <td class="text-center">
+                                        <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="openDialog('courseDialog', '编辑课程')"><i class="fas fa-edit"></i></button>
+                                        <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tab 2: 科目管理 -->
+                    <div class="el-tab-pane" id="tab-1">
+                        <div class="flex justify-between items-center mb-[15px]">
+                            <div class="flex items-center">
+                                <label class="text-[14px] text-[#606266] font-bold mr-3">所属课程：</label>
+                                <select id="subjectCourseFilter" aria-label="所属课程" class="el-input__inner w-[200px] mr-4">
+                                    <option value="1">IIQE 保险中介人考试</option>
+                                    <option value="2">MPF 强积金考试</option>
+                                </select>
+                                <span class="text-[13px] text-[#909399]">对应某课程下的子科目（如“卷一”、“卷三”），对应配置中的 products 实体</span>
+                            </div>
+                            <div>
+                                <button class="el-button el-button--primary" onclick="openDialog('subjectDialog', '新增科目')"><i class="fas fa-plus mr-1"></i> 新增科目</button>
+                            </div>
+                        </div>
+                        <table class="w-full text-left el-table border border-[#ebeef5]">
+                            <thead>
+                                <tr>
+                                    <th class="pl-[20px] w-[10%]">科目代号</th>
+                                    <th class="w-[20%]">科目(试卷)名称</th>
+                                    <th class="w-[15%]">封面图预览</th>
+                                    <th class="w-[20%]">卖点标签 (Tags)</th>
+                                    <th class="text-center w-[15%]">总题量</th>
+                                    <th class="text-center w-[10%]">上架/下架</th>
+                                    <th class="text-center w-[10%]">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectTableBody">
+                                <tr>
+                                    <td class="pl-[20px] font-bold">P1</td>
+                                    <td class="font-medium text-[#1890ff]">保单原理及实务考试</td>
+                                    <td><img src="https://yuyukid.com/iiqe/images/p_1.jpg" alt="P1 Cover" class="h-[30px] rounded object-cover cursor-pointer"></td>
+                                    <td><span class="el-tag el-tag--danger">必考</span></td>
+                                    <td class="text-center">890 题</td>
+                                    <td class="text-center">
+                                        <div class="el-switch is-checked" onclick="this.classList.toggle('is-checked')">
+                                            <span class="el-switch__core"></span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="openDialog('subjectDialog', '编辑科目')"><i class="fas fa-edit"></i></button>
+                                        <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px] font-bold">P3</td>
+                                    <td class="font-medium text-[#1890ff]">长期保险考试</td>
+                                    <td><img src="https://yuyukid.com/iiqe/images/p_3.jpg" alt="P3 Cover" class="h-[30px] rounded object-cover cursor-pointer"></td>
+                                    <td><span class="el-tag el-tag--danger">必考</span></td>
+                                    <td class="text-center">654 题</td>
+                                    <td class="text-center">
+                                        <div class="el-switch is-checked" onclick="this.classList.toggle('is-checked')">
+                                            <span class="el-switch__core"></span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="openDialog('subjectDialog', '编辑科目')"><i class="fas fa-edit"></i></button>
+                                        <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px] font-bold">P2</td>
+                                    <td class="font-medium text-[#1890ff]">一般保险考试</td>
+                                    <td><img src="https://yuyukid.com/iiqe/images/p_2.jpg" alt="P2 Cover" class="h-[30px] rounded object-cover cursor-pointer"></td>
+                                    <td><span class="el-tag">财产险</span></td>
+                                    <td class="text-center">541 题</td>
+                                    <td class="text-center">
+                                        <div class="el-switch is-checked" onclick="this.classList.toggle('is-checked')">
+                                            <span class="el-switch__core"></span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="openDialog('subjectDialog', '编辑科目')"><i class="fas fa-edit"></i></button>
+                                        <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tab 3: 章节管理 -->
+                    <div class="el-tab-pane" id="tab-2">
+                        <div class="bg-[#e8f4ff] border border-[#d1e9ff] rounded-[4px] p-[12px] flex items-center mb-[15px] text-[13px] text-[#1890ff] mt-2">
+                            <i class="fas fa-info-circle mr-2 text-[16px]"></i> 
+                            <strong>权重说明：</strong> 该配置为题目“加权随机算法”和“全真模考”的抽题权重。所有章节的权重总和建议为 100%。如果不为100则按占比计算。
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-[15px]">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center">
+                                    <label class="text-[14px] text-[#606266] font-bold mr-3">选择课程：</label>
+                                    <select aria-label="课程" class="el-input__inner w-[200px]" onchange="updateSubjectOptions(this.value)">
+                                        <option value="1">IIQE 香港保险中介人考试</option>
+                                        <option value="2">MPF 强制性公积金中介人考试</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center">
+                                    <label class="text-[14px] text-[#606266] font-bold mr-3">选择科目：</label>
+                                    <select id="chapterSubjectSelect" aria-label="科目" class="el-input__inner w-[240px] !font-bold !text-[#303133]" onchange="syncActiveSubject(this)">
+                                        <!-- 这里将通过 JS 动态更新 -->
+                                        <option value="1" data-total="100">保单原理及实务考试 (卷一)</option>
+                                        <option value="3" data-total="50">长期保险考试 (卷三)</option>
+                                        <option value="2" data-total="80">一般保险考试 (卷二)</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center bg-[#fef0f0] px-3 py-1 rounded border border-[#fde2e2] ml-2">
+                                    <label class="text-[13px] text-[#f56c6c] font-bold mr-2">模考总题数：</label>
+                                    <input id="mockTotalQuestions" aria-label="模考总题数" type="number" value="100" class="el-input__inner !w-[60px] !h-[24px] !p-1 !text-center !text-[#f56c6c] !font-bold" oninput="calculateAllChapterQuestions()">
+                                    <span class="ml-1 text-[#f56c6c] text-[12px]">题</span>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="el-button" onclick="addNewChapterRow()"><i class="fas fa-plus mr-1"></i> 新增章节</button>
+                                <button id="btnSaveChapterWeights" class="el-button el-button--primary"><i class="fas fa-save mr-1"></i> 保存章节与权重</button>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-left el-table border border-[#ebeef5]">
+                            <thead>
+                                <tr>
+                                    <th class="pl-[20px] w-[15%]">章节 ID</th>
+                                    <th class="w-[30%]">章节名称</th>
+                                    <th class="text-center w-[15%]">所属题数</th>
+                                    <th class="text-center w-[15%]">模考规划题数</th>
+                                    <th class="w-[15%]">权重占比 (Weight)</th>
+                                    <th class="text-center w-[10%]">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chapterTableBody">
+                                <tr>
+                                    <td class="pl-[20px]">ch_1</td>
+                                    <td class="font-medium">第一章：风险及保险</td>
+                                    <td class="text-center">245</td>
+                                    <td class="text-center text-[#1890ff] font-bold mock-plan-q" data-weight="12">12 题</td>
+                                    <td>
+                                        <div class="flex items-center">
+                                            <input aria-label="权重" type="number" value="12" class="el-input__inner !w-[70px] !text-center !h-[28px] !leading-[28px] !px-1 mr-2 chapter-weight-input" oninput="calculateAllChapterQuestions()"> 
+                                            <span class="text-[#909399]">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="删除" class="el-button el-button--text text-danger" onclick="this.closest('tr').remove(); calculateAllChapterQuestions();"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px]">ch_2</td>
+                                    <td class="font-medium">第二章：法律原则</td>
+                                    <td class="text-center">189</td>
+                                    <td class="text-center text-[#1890ff] font-bold mock-plan-q" data-weight="18">18 题</td>
+                                    <td>
+                                        <div class="flex items-center">
+                                            <input aria-label="权重" type="number" value="18" class="el-input__inner !w-[70px] !text-center !h-[28px] !leading-[28px] !px-1 mr-2 chapter-weight-input" oninput="calculateAllChapterQuestions()"> 
+                                            <span class="text-[#909399]">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="删除" class="el-button el-button--text text-danger" onclick="this.closest('tr').remove(); calculateAllChapterQuestions();"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px]">ch_3</td>
+                                    <td class="font-medium">第三章：保险业的规管架构</td>
+                                    <td class="text-center">312</td>
+                                    <td class="text-center text-[#1890ff] font-bold mock-plan-q" data-weight="30">30 题</td>
+                                    <td>
+                                        <div class="flex items-center relative">
+                                            <input aria-label="权重" type="number" value="30" class="el-input__inner !border-[#1890ff] !text-[#1890ff] !font-bold !w-[70px] !text-center !h-[28px] !leading-[28px] !px-1 mr-2 chapter-weight-input" oninput="calculateAllChapterQuestions()"> 
+                                            <span class="text-[#909399]">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="删除" class="el-button el-button--text text-danger" onclick="this.closest('tr').remove(); calculateAllChapterQuestions();"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px]">ch_4</td>
+                                    <td class="font-medium">第四章：职业道德</td>
+                                    <td class="text-center">150</td>
+                                    <td class="text-center text-[#1890ff] font-bold mock-plan-q" data-weight="15">15 题</td>
+                                    <td>
+                                        <div class="flex items-center">
+                                            <input aria-label="权重" type="number" value="15" class="el-input__inner !w-[70px] !text-center !h-[28px] !leading-[28px] !px-1 mr-2 chapter-weight-input" oninput="calculateAllChapterQuestions()"> 
+                                            <span class="text-[#909399]">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button aria-label="删除" class="el-button el-button--text text-danger" onclick="this.closest('tr').remove(); calculateAllChapterQuestions();"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="bg-[#f8f8f9]" id="totalWeightRow">
+                                    <td colspan="3" class="pl-[20px] text-right font-bold text-[#606266]">总计权重考核：</td>
+                                    <td class="text-center font-bold text-[#1890ff]" id="totalMockQuestions">75 题</td>
+                                    <td class="font-bold text-[#1890ff] flex items-center h-[45px]">
+                                        <span id="totalWeightPercent">75%</span> 
+                                        <span id="weightWarning" class="text-[#f56c6c] ml-3 text-[12px] font-normal"><i class="fas fa-exclamation-triangle"></i> 未达到100%</span>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+            <script>
+                // 简单的纯JS Tabs 切换功能
+                function switchTab(index) {
+                    const tabs = document.querySelectorAll('.el-tabs__item');
+                    const panes = document.querySelectorAll('.el-tab-pane');
+                    
+                    tabs.forEach((tab, i) => {
+                        if (i === index) tab.classList.add('is-active');
+                        else tab.classList.remove('is-active');
+                    });
+                    
+                    panes.forEach((pane, i) => {
+                        if (i === index) pane.classList.add('is-active');
+                        else pane.classList.remove('is-active');
+                    });
+                }
+
+                // 对话框控制功能
+                function openDialog(dialogId, title) {
+                    const dialog = document.getElementById(dialogId);
+                    if (dialog) {
+                        dialog.style.display = 'flex';
+                        dialog.dataset.mode = title && title.includes('编辑') ? 'edit' : 'create';
+                        if (dialog.dataset.mode === 'create') dialog.dataset.id = '';
+                        if (title) {
+                            const titleElement = dialog.querySelector('.el-dialog__title');
+                            if (titleElement) titleElement.innerText = title;
+                        }
+                    }
+                }
+
+                function closeDialog(dialogId) {
+                    const dialog = document.getElementById(dialogId);
+                    if (dialog) {
+                        dialog.style.display = 'none';
+                    }
+                }
+
+                // 点击遮罩层关闭对话框
+                window.onclick = function(event) {
+                    if (event.target.classList.contains('el-dialog__wrapper')) {
+                        event.target.style.display = 'none';
+                    }
+                }
+
+                // 模拟上传图片功能
+                async function handleFileUpload(input, targetId) {
+                    if (input.files && input.files[0]) {
+                        const file = input.files[0];
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        try {
+                            const url = await iiqeApi.post('/system/file/upload', formData, true);
+                            document.getElementById(targetId).value = url || '';
+                        } catch (e) {
+                            alert(e.message || '上传失败');
+                        }
+                    }
+                }
+
+                // 级联更新科目选项 (Tab 3)
+                function updateSubjectOptions(courseValue) {
+                    const subjectSelect = document.getElementById('chapterSubjectSelect');
+                    subjectSelect.innerHTML = ''; // 清空选项
+
+                    const subjects = {
+                        "1": [
+                            { value: "1", text: "保单原理及实务考试 (卷一)" },
+                            { value: "3", text: "长期保险考试 (卷三)" },
+                            { value: "2", text: "一般保险考试 (卷二)" }
+                        ],
+                        "2": [
+                            { value: "4", text: "强积金中介人考试 (MPF)" }
+                        ]
+                    };
+
+                    const options = subjects[courseValue] || [];
+                    options.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt.value;
+                        option.text = opt.text;
+                        subjectSelect.appendChild(option);
+                    });
+                    // 更新当前显示的科目名称
+                    syncActiveSubject(subjectSelect);
+                }
+
+                // 同步当前选中的科目名称到对话框
+                function syncActiveSubject(select) {
+                    const display = document.getElementById('displayActiveSubject');
+                    if (display && select.selectedOptions[0]) {
+                        display.innerText = select.selectedOptions[0].text;
+                    }
+                }
+
+                // 打开新增章节对话框并同步状态
+                function openChapterDialog() {
+                    const select = document.getElementById('chapterSubjectSelect');
+                    syncActiveSubject(select);
+                    openDialog('chapterDialog', '新增章节');
+                }
+
+                // 直接在表格中新增一行章节 (更直观的行内编辑)
+                function addNewChapterRow() {
+                    const tbody = document.getElementById('chapterTableBody');
+                    const totalRow = document.getElementById('totalWeightRow');
+                    const newRow = document.createElement('tr');
+                    newRow.className = "bg-yellow-50 animate-pulse-once"; // 带有轻微背景色提示是新加行
+                    
+                    newRow.innerHTML = `
+                        <td class="pl-[20px] text-[#909399]">系统分配</td>
+                        <td>
+                            <input type="text" class="el-input__inner !h-[30px]" placeholder="示例: 第五章: 新增章节">
+                        </td>
+                        <td class="text-center text-[#c0c4cc]">0</td>
+                        <td class="text-center text-[#1890ff] font-bold mock-plan-q" data-weight="0">0 题</td>
+                        <td>
+                            <div class="flex items-center">
+                                <input aria-label="权重" type="number" class="el-input__inner !w-[70px] !text-center !h-[28px] !leading-[28px] !px-1 mr-2 chapter-weight-input" placeholder="0" oninput="calculateAllChapterQuestions()"> 
+                                <span class="text-[#909399]">%</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <button aria-label="删除" class="el-button el-button--text text-danger" onclick="this.closest('tr').remove(); calculateAllChapterQuestions();"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                    
+                    // 插入到总计行之前
+                    tbody.insertBefore(newRow, totalRow);
+                }
+
+                // 核心算法：根据总题量和权重计算每一行的题数
+                function calculateAllChapterQuestions() {
+                    const totalMockQ = parseInt(document.getElementById('mockTotalQuestions').value) || 0;
+                    const rows = document.querySelectorAll('#chapterTableBody tr:not(#totalWeightRow)');
+                    let totalWeight = 0;
+                    let totalCalculatedQ = 0;
+
+                    rows.forEach(row => {
+                        const weightInput = row.querySelector('.chapter-weight-input');
+                        const displayCell = row.querySelector('.mock-plan-q');
+                        
+                        if (weightInput && displayCell) {
+                            const weight = parseFloat(weightInput.value) || 0;
+                            totalWeight += weight;
+                            
+                            // 计算该行题数 (四舍五入)
+                            const qCount = Math.round((totalMockQ * weight) / 100);
+                            displayCell.innerText = qCount + ' 题';
+                            displayCell.setAttribute('data-weight', weight);
+                            totalCalculatedQ += qCount;
+                        }
+                    });
+
+                    // 更新底部汇总行
+                    const totalQDisplay = document.getElementById('totalMockQuestions');
+                    const totalWPercentDisplay = document.getElementById('totalWeightPercent');
+                    const warning = document.getElementById('weightWarning');
+
+                    if (totalQDisplay) totalQDisplay.innerText = totalCalculatedQ + ' 题';
+                    if (totalWPercentDisplay) totalWPercentDisplay.innerText = totalWeight + '%';
+                    
+                    if (warning) {
+                        if (Math.abs(totalWeight - 100) < 0.01) {
+                            warning.style.display = 'none';
+                        } else {
+                            warning.style.display = 'inline';
+                            warning.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${totalWeight > 100 ? '超过100%' : '未达到100%'}`;
+                        }
+                    }
+                }
+
+                // 页面加载完成后初始化一次计算
+                document.addEventListener('DOMContentLoaded', () => {
+                    setTimeout(calculateAllChapterQuestions, 100);
+                    bindCourseEvents();
+                    loadCourses();
+                    loadSubjects();
+                    loadChapters();
+                });
+
+                async function loadCourses() {
+                    try {
+                        const list = await iiqeApi.get('/system/course/list');
+                        const body = document.getElementById('courseTableBody');
+                        body.innerHTML = (list || []).map(row => `<tr>
+                            <td class="pl-[20px]">${row.id}</td>
+                            <td class="font-medium">${row.name || ''}</td>
+                            <td>${row.code || ''}</td>
+                            <td class="text-center"><div class="el-switch ${Number(row.status) === 1 ? 'is-checked' : ''}" onclick="toggleCourseStatus(${row.id}, this)"><span class="el-switch__core"></span></div></td>
+                            <td class="text-[#909399]">${row.createdAt || ''}</td>
+                            <td class="text-center">
+                                <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="editCourse(${row.id}, '${(row.name || '').replace(/'/g, "\\'")}', '${(row.code || '').replace(/'/g, "\\'")}', ${Number(row.status) || 0})"><i class="fas fa-edit"></i></button>
+                                <button aria-label="删除" class="el-button el-button--text text-danger" onclick="deleteCourse(${row.id})"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>`).join('');
+                    } catch (e) {
+                        alert(e.message || '课程加载失败');
+                    }
+                }
+
+                async function loadSubjects() {
+                    try {
+                        const courseId = document.getElementById('subjectCourseFilter').value || undefined;
+                        const list = await iiqeApi.get('/system/subject/list', { courseId });
+                        const body = document.getElementById('subjectTableBody');
+                        body.innerHTML = (list || []).map(row => `<tr>
+                            <td class="pl-[20px] font-bold">${row.code || ''}</td>
+                            <td class="font-medium text-[#1890ff]">${row.name || ''}</td>
+                            <td>${row.coverUrl ? `<img src="${row.coverUrl}" class="h-[30px] rounded object-cover">` : '-'}</td>
+                            <td>${(row.tags || '').split(',').filter(Boolean).map(t => `<span class="el-tag mr-1">${t}</span>`).join('') || '-'}</td>
+                            <td class="text-center">${row.totalQuestions || 0} 题</td>
+                            <td class="text-center"><div class="el-switch ${Number(row.status) === 1 ? 'is-checked' : ''}" onclick="toggleSubjectStatus(${row.id}, this)"><span class="el-switch__core"></span></div></td>
+                            <td class="text-center">
+                                <button aria-label="编辑" class="el-button el-button--text mr-2" onclick="editSubject(${row.id}, ${row.courseId || 1}, '${(row.name || '').replace(/'/g, "\\'")}', '${(row.code || '').replace(/'/g, "\\'")}', '${(row.tags || '').replace(/'/g, "\\'")}', '${(row.coverUrl || '').replace(/'/g, "\\'")}', ${row.totalQuestions || 0}, ${row.status || 0})"><i class="fas fa-edit"></i></button>
+                                <button aria-label="删除" class="el-button el-button--text text-danger" onclick="deleteSubject(${row.id})"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>`).join('');
+                    } catch (e) {
+                        alert(e.message || '科目加载失败');
+                    }
+                }
+
+                async function loadChapters() {
+                    try {
+                        const courseId = document.querySelector('#tab-2 select[aria-label="课程"]').value || undefined;
+                        const subjectId = document.getElementById('chapterSubjectSelect').value || undefined;
+                        const list = await iiqeApi.get('/system/chapter/list', { courseId, subjectId });
+                        const body = document.getElementById('chapterTableBody');
+                        const totalRow = document.getElementById('totalWeightRow');
+                        body.querySelectorAll('tr:not(#totalWeightRow)').forEach(tr => tr.remove());
+                        (list || []).forEach(row => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td class="pl-[20px]">${row.id}</td>
+                                <td class="font-medium">${row.name || ''}</td>
+                                <td class="text-center">${row.questionCount || 0}</td>
+                                <td class="text-center text-[#1890ff] font-bold mock-plan-q" data-weight="${row.weight || 0}">${row.examPlannedCount || 0} 题</td>
+                                <td><div class="flex items-center"><input aria-label="权重" type="number" value="${row.weight || 0}" class="el-input__inner !w-[70px] !text-center !h-[28px] !leading-[28px] !px-1 mr-2 chapter-weight-input" oninput="calculateAllChapterQuestions()"><span class="text-[#909399]">%</span></div></td>
+                                <td class="text-center"><button aria-label="删除" class="el-button el-button--text text-danger" onclick="deleteChapter(${row.id})"><i class="fas fa-trash-alt"></i></button></td>
+                            `;
+                            body.insertBefore(tr, totalRow);
+                        });
+                        calculateAllChapterQuestions();
+                    } catch (e) {
+                        alert(e.message || '章节加载失败');
+                    }
+                }
+
+                function bindCourseEvents() {
+                    document.getElementById('subjectCourseFilter').addEventListener('change', loadSubjects);
+                    document.getElementById('chapterSubjectSelect').addEventListener('change', loadChapters);
+                    document.getElementById('btnSaveCourse').addEventListener('click', submitCourse);
+                    document.getElementById('btnSaveSubject').addEventListener('click', submitSubject);
+                    document.getElementById('btnSaveChapter').addEventListener('click', submitChapter);
+                    document.getElementById('btnSaveChapterWeights').addEventListener('click', saveChapterWeights);
+                }
+
+                function getDialogMode(dialogId) {
+                    return document.getElementById(dialogId).dataset.mode || 'create';
+                }
+
+                function editCourse(id, name, code, status) {
+                    const form = document.getElementById('courseForm');
+                    form.querySelectorAll('input')[0].value = name || '';
+                    form.querySelectorAll('input')[1].value = code || '';
+                    const sw = form.querySelector('.el-switch');
+                    sw.classList.toggle('is-checked', Number(status) === 1);
+                    const dialog = document.getElementById('courseDialog');
+                    dialog.dataset.mode = 'edit';
+                    dialog.dataset.id = id;
+                    openDialog('courseDialog', '编辑课程');
+                }
+
+                async function submitCourse() {
+                    try {
+                        const form = document.getElementById('courseForm');
+                        const body = {
+                            name: form.querySelectorAll('input')[0].value,
+                            code: form.querySelectorAll('input')[1].value,
+                            status: form.querySelector('.el-switch').classList.contains('is-checked') ? 1 : 0
+                        };
+                        const dialog = document.getElementById('courseDialog');
+                        if (getDialogMode('courseDialog') === 'edit') await iiqeApi.put(`/system/course/${dialog.dataset.id}`, body);
+                        else await iiqeApi.post('/system/course', body);
+                        closeDialog('courseDialog');
+                        loadCourses();
+                    } catch (e) {
+                        alert(e.message || '课程保存失败');
+                    }
+                }
+
+                async function deleteCourse(id) {
+                    if (!confirm('确认删除课程吗？')) return;
+                    await iiqeApi.del(`/system/course/${id}`);
+                    loadCourses();
+                }
+
+                async function toggleCourseStatus(id, el) {
+                    el.classList.toggle('is-checked');
+                    const list = await iiqeApi.get('/system/course/list');
+                    const row = (list || []).find(x => Number(x.id) === Number(id));
+                    if (row) await iiqeApi.put(`/system/course/${id}`, { name: row.name, code: row.code, status: el.classList.contains('is-checked') ? 1 : 0 });
+                }
+
+                function editSubject(id, courseId, name, code, tags, coverUrl, totalQuestions, status) {
+                    const form = document.getElementById('subjectForm');
+                    form.querySelector('select').value = courseId || '';
+                    form.querySelectorAll('input')[0].value = name || '';
+                    form.querySelectorAll('input')[2].value = code || '';
+                    form.querySelectorAll('input')[3].value = totalQuestions || 0;
+                    form.querySelectorAll('input')[5].value = tags || '';
+                    document.getElementById('subjectCoverUrl').value = coverUrl || '';
+                    form.querySelector('.el-switch').classList.toggle('is-checked', Number(status) === 1);
+                    const dialog = document.getElementById('subjectDialog');
+                    dialog.dataset.mode = 'edit';
+                    dialog.dataset.id = id;
+                    openDialog('subjectDialog', '编辑科目');
+                }
+
+                async function submitSubject() {
+                    try {
+                        const form = document.getElementById('subjectForm');
+                        const body = {
+                            courseId: Number(form.querySelector('select').value || 1),
+                            name: form.querySelectorAll('input')[0].value,
+                            code: form.querySelectorAll('input')[2].value,
+                            totalQuestions: Number(form.querySelectorAll('input')[3].value || 0),
+                            tags: form.querySelectorAll('input')[5].value,
+                            coverUrl: document.getElementById('subjectCoverUrl').value,
+                            status: form.querySelector('.el-switch').classList.contains('is-checked') ? 1 : 0
+                        };
+                        const dialog = document.getElementById('subjectDialog');
+                        if (getDialogMode('subjectDialog') === 'edit') await iiqeApi.put(`/system/subject/${dialog.dataset.id}`, body);
+                        else await iiqeApi.post('/system/subject', body);
+                        closeDialog('subjectDialog');
+                        loadSubjects();
+                    } catch (e) {
+                        alert(e.message || '科目保存失败');
+                    }
+                }
+
+                async function toggleSubjectStatus(id, el) {
+                    el.classList.toggle('is-checked');
+                    const list = await iiqeApi.get('/system/subject/list');
+                    const row = (list || []).find(x => Number(x.id) === Number(id));
+                    if (row) await iiqeApi.put(`/system/subject/${id}`, { courseId: row.courseId, code: row.code, name: row.name, coverUrl: row.coverUrl, tags: row.tags, totalQuestions: row.totalQuestions, status: el.classList.contains('is-checked') ? 1 : 0 });
+                }
+
+                async function deleteSubject(id) {
+                    if (!confirm('确认删除科目吗？')) return;
+                    await iiqeApi.del(`/system/subject/${id}`);
+                    loadSubjects();
+                }
+
+                async function submitChapter() {
+                    try {
+                        const form = document.getElementById('chapterForm');
+                        const body = {
+                            courseId: Number(document.querySelector('#tab-2 select[aria-label="课程"]').value || 1),
+                            subjectId: Number(document.getElementById('chapterSubjectSelect').value || 1),
+                            name: form.querySelectorAll('input')[0].value,
+                            weight: Number(form.querySelectorAll('input')[1].value || 0),
+                            examPlannedCount: Number(form.querySelectorAll('input')[2].value || 0),
+                            questionCount: 0
+                        };
+                        const dialog = document.getElementById('chapterDialog');
+                        if (getDialogMode('chapterDialog') === 'edit') await iiqeApi.put(`/system/chapter/${dialog.dataset.id}`, body);
+                        else await iiqeApi.post('/system/chapter', body);
+                        closeDialog('chapterDialog');
+                        loadChapters();
+                    } catch (e) {
+                        alert(e.message || '章节保存失败');
+                    }
+                }
+
+                async function deleteChapter(id) {
+                    if (!confirm('确认删除章节吗？')) return;
+                    await iiqeApi.del(`/system/chapter/${id}`);
+                    loadChapters();
+                }
+
+                async function saveChapterWeights() {
+                    try {
+                        const rows = document.querySelectorAll('#chapterTableBody tr:not(#totalWeightRow)');
+                        for (const row of rows) {
+                            const id = Number(row.children[0].innerText);
+                            if (!id) continue;
+                            const name = row.children[1].innerText.trim();
+                            const questionCount = Number(row.children[2].innerText) || 0;
+                            const examPlannedCount = Number((row.children[3].innerText || '0').replace(/[^\d]/g, '')) || 0;
+                            const weight = Number(row.querySelector('.chapter-weight-input').value || 0);
+                            await iiqeApi.put(`/system/chapter/${id}`, { name, questionCount, examPlannedCount, weight });
+                        }
+                        alert('章节与权重保存成功');
+                        loadChapters();
+                    } catch (e) {
+                        alert(e.message || '保存失败');
+                    }
+                }
+            </script>
+        </main>
+    </div>
+</div>
+
+<!-- 新增/编辑课程对话框 -->
+<div class="el-dialog__wrapper" id="courseDialog">
+    <div class="el-dialog">
+        <div class="el-dialog__header">
+            <span class="el-dialog__title">新增课程</span>
+            <button aria-label="关闭" title="关闭" class="el-dialog__headerbtn" onclick="closeDialog('courseDialog')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="el-dialog__body">
+            <form id="courseForm">
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>课程名称</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="课程名称" type="text" class="el-input__inner" placeholder="请输入课程名称">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>英文标识</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="英文标识" type="text" class="el-input__inner" placeholder="例如：IIQE, MPF">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">排序</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="排序" type="number" class="el-input__inner" value="0">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">上架/下架</label>
+                    <div class="el-form-item__content">
+                        <div role="switch" aria-checked="true" tabindex="0" class="el-switch" onclick="this.classList.toggle('is-checked'); this.setAttribute('aria-checked', this.classList.contains('is-checked'));">
+                            <span class="el-switch__core"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">备注</label>
+                    <div class="el-form-item__content">
+                        <textarea aria-label="备注" class="el-input__inner !h-auto py-2" rows="3" placeholder="请输入备注信息"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="el-dialog__footer">
+            <button class="el-button" onclick="closeDialog('courseDialog')">取消</button>
+            <button id="btnSaveCourse" class="el-button el-button--primary">确定保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 新增/编辑科目对话框 -->
+<div class="el-dialog__wrapper" id="subjectDialog">
+    <div class="el-dialog">
+        <div class="el-dialog__header">
+            <span class="el-dialog__title">新增科目</span>
+            <button aria-label="关闭" title="关闭" class="el-dialog__headerbtn" onclick="closeDialog('subjectDialog')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="el-dialog__body">
+            <form id="subjectForm">
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>所属课程</label>
+                    <div class="el-form-item__content">
+                        <select aria-label="所属课程" class="el-input__inner">
+                            <option value="">请选择所属课程</option>
+                            <option value="1">香港保险中介人考试</option>
+                            <option value="2">强制性公积金中介人考试</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>科目名称</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="科目名称" type="text" class="el-input__inner" placeholder="请输入科目名称">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>科目简称</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="科目简称" type="text" class="el-input__inner" placeholder="例如：卷一、卷三、MPF">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>科目代号</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="科目代号" type="text" class="el-input__inner" placeholder="例如：P1, P3">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>模考规划</label>
+                    <div class="el-form-item__content flex space-x-4">
+                        <div class="flex items-center flex-1">
+                            <input aria-label="总题量" type="number" class="el-input__inner !w-[100px]" placeholder="总题量">
+                            <span class="ml-2 text-[#909399]">题</span>
+                        </div>
+                        <div class="flex items-center flex-1">
+                            <input aria-label="时长" type="number" class="el-input__inner !w-[100px]" placeholder="时长">
+                            <span class="ml-2 text-[#909399]">分钟</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">标签 (Tags)</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="标签" type="text" class="el-input__inner" placeholder="多个标签请用逗号隔开">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">上架/下架</label>
+                    <div class="el-form-item__content">
+                        <div role="switch" aria-checked="true" tabindex="0" class="el-switch is-checked" onclick="this.classList.toggle('is-checked'); this.setAttribute('aria-checked', this.classList.contains('is-checked'));">
+                            <span class="el-switch__core"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">封面图</label>
+                    <div class="el-form-item__content">
+                        <div class="flex items-center space-x-2">
+                            <input aria-label="图片网址" type="text" class="el-input__inner flex-1" placeholder="图片 URL 地址" id="subjectCoverUrl">
+                            <button type="button" class="el-button" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-upload mr-1"></i> 上传图片
+                            </button>
+                            <input aria-label="上传文件" type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileUpload(this, 'subjectCoverUrl')">
+                        </div>
+                        <div class="mt-2 text-[12px] text-[#909399]">支持 jpg, png 格式，建议比例 4:3</div>
+                    </div>
+                </div>
+                <!-- 备考资料 PDF 上传 -->
+                <div class="el-form-item">
+                    <label class="el-form-item__label">考试范围 (PDF)</label>
+                    <div class="el-form-item__content">
+                        <div class="flex items-center space-x-2">
+                            <input aria-label="考试范围地址" type="text" class="el-input__inner flex-1" placeholder="PDF URL 地址" id="syllabusUrl">
+                            <button type="button" class="el-button" onclick="document.getElementById('syllabusInput').click()">
+                                <i class="fas fa-file-pdf mr-1"></i> 上传 PDF
+                            </button>
+                            <input aria-label="上传考试范围" type="file" id="syllabusInput" class="hidden" accept=".pdf" onchange="handleFileUpload(this, 'syllabusUrl')">
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">官方教材 (PDF)</label>
+                    <div class="el-form-item__content">
+                        <div class="flex items-center space-x-2">
+                            <input aria-label="官方教材地址" type="text" class="el-input__inner flex-1" placeholder="PDF URL 地址" id="textbookUrl">
+                            <button type="button" class="el-button" onclick="document.getElementById('textbookInput').click()">
+                                <i class="fas fa-file-pdf mr-1"></i> 上传 PDF
+                            </button>
+                            <input aria-label="上传官方教材" type="file" id="textbookInput" class="hidden" accept=".pdf" onchange="handleFileUpload(this, 'textbookUrl')">
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">课程讲义 (PDF)</label>
+                    <div class="el-form-item__content">
+                        <div class="flex items-center space-x-2">
+                            <input aria-label="课程讲义地址" type="text" class="el-input__inner flex-1" placeholder="PDF URL 地址" id="notesUrl">
+                            <button type="button" class="el-button" onclick="document.getElementById('notesInput').click()">
+                                <i class="fas fa-file-pdf mr-1"></i> 上传 PDF
+                            </button>
+                            <input aria-label="上传课程讲义" type="file" id="notesInput" class="hidden" accept=".pdf" onchange="handleFileUpload(this, 'notesUrl')">
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">科目描述</label>
+                    <div class="el-form-item__content">
+                        <textarea aria-label="科目描述" class="el-input__inner !h-auto py-2" rows="3" placeholder="请输入科目介绍"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="el-dialog__footer">
+            <button class="el-button" onclick="closeDialog('subjectDialog')">取消</button>
+            <button id="btnSaveSubject" class="el-button el-button--primary">确定发布</button>
+        </div>
+    </div>
+</div>
+
+<!-- 新增/编辑章节对话框 -->
+<div class="el-dialog__wrapper" id="chapterDialog">
+    <div class="el-dialog">
+        <div class="el-dialog__header">
+            <span class="el-dialog__title">新增章节</span>
+            <button aria-label="关闭" title="关闭" class="el-dialog__headerbtn" onclick="closeDialog('chapterDialog')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="el-dialog__body">
+            <form id="chapterForm">
+                <div class="el-form-item">
+                    <label class="el-form-item__label">当前科目</label>
+                    <div class="el-form-item__content">
+                        <div class="bg-[#f5f7fa] px-4 rounded border border-[#dfe4ed] text-[#606266] el-input__inner" id="displayActiveSubject">保单原理及实务考试 (卷一)</div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>章节名称</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="章节名称" type="text" class="el-input__inner" placeholder="例如：第一章：风险及保险">
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label"><span class="text-[#f56c6c] mr-1">*</span>权重占比</label>
+                    <div class="el-form-item__content">
+                        <div class="flex items-center">
+                            <input aria-label="权重" type="number" class="el-input__inner !w-[120px]" placeholder="0-100">
+                            <span class="ml-2 text-[#909399]">%</span>
+                        </div>
+                        <div class="mt-1 text-[12px] text-[#909399]">指该章节题目在全真模拟考中的抽题比例</div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">模考规划</label>
+                    <div class="el-form-item__content">
+                        <div class="flex items-center">
+                            <input aria-label="模考题数" type="number" class="el-input__inner !w-[120px]" placeholder="题数">
+                            <span class="ml-2 text-[#909399]">题</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="el-form-item">
+                    <label class="el-form-item__label">排序</label>
+                    <div class="el-form-item__content">
+                        <input aria-label="排序" type="number" class="el-input__inner !w-[120px]" value="0">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="el-dialog__footer">
+            <button class="el-button" onclick="closeDialog('chapterDialog')">取消</button>
+            <button id="btnSaveChapter" class="el-button el-button--primary">确定保存</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

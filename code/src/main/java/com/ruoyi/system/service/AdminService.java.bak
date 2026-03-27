@@ -1,0 +1,52 @@
+package com.ruoyi.system.service;
+
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
+
+public interface AdminService {
+    Map<String, Object> dashboardOverview();
+    List<Map<String, Object>> dashboardSubjectHeat();
+    List<Map<String, Object>> dashboardAlerts();
+
+    List<Map<String, Object>> listCourses(String keyword);
+    void saveCourse(Map<String, Object> body);
+    void updateCourse(Long id, Map<String, Object> body);
+    void deleteCourse(Long id);
+
+    List<Map<String, Object>> listSubjects(Long courseId);
+    void saveSubject(Map<String, Object> body);
+    void updateSubject(Long id, Map<String, Object> body);
+    void deleteSubject(Long id);
+
+    List<Map<String, Object>> listChapters(Long courseId, Long subjectId);
+    void saveChapter(Map<String, Object> body);
+    void updateChapter(Long id, Map<String, Object> body);
+    void deleteChapter(Long id);
+
+    List<Map<String, Object>> listQuestions(Long subjectId, Integer difficulty, Integer status, String keyword);
+    void saveQuestion(Map<String, Object> body);
+    void updateQuestion(Long id, Map<String, Object> body);
+    void deleteQuestion(Long id);
+    String recalculateDifficulty();
+    String importQuestions(MultipartFile file, Long courseId, Long subjectId, Long defaultChapterId, String conflictPolicy);
+    String exportQuestionsCsv(Long subjectId, Integer difficulty, Integer status, String keyword);
+
+    List<Map<String, Object>> listRegisterUsers(String keyword, String memberType);
+    String exportRegisterUsersCsv(String keyword, String memberType);
+    void renewUser(Long id, String expireAt);
+    void deleteUser(Long id);
+    List<Map<String, Object>> listLearningUsers(Long subjectId, String status);
+    String exportLearningUsersCsv(Long subjectId, String status);
+    Map<String, Object> learningReport(Long userId);
+    void resetLearning(Long userId);
+
+    List<Map<String, Object>> listActivities(String type, String status);
+    void saveActivity(Map<String, Object> body);
+    void updateActivity(Long id, Map<String, Object> body);
+    Map<String, Object> activityStats();
+    List<Map<String, Object>> activityLogs(Long activityId);
+    String exportActivityLogsCsv(Long activityId);
+    String distributeCoupon(Long activityId, Integer count);
+}

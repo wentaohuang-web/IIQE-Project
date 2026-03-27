@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ExamRecordMapper">
+
+    <resultMap id="ExamRecordResult" type="com.ruoyi.system.domain.ExamRecord">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="subjectId" column="subject_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="paperId" column="paper_id"/>
+        <result property="score" column="score"/>
+        <result property="totalQuestions" column="total_questions"/>
+        <result property="correctCount" column="correct_count"/>
+        <result property="durationSeconds" column="duration_seconds"/>
+        <result property="questionDetails" column="question_details"/>
+        <result property="predictionVersion" column="prediction_version"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insertExamRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_exam_record(user_id, subject_id, course_id, paper_id, score, total_questions,
+                                     correct_count, duration_seconds, question_details, prediction_version)
+        VALUES(#{userId}, #{subjectId}, #{courseId}, #{paperId}, #{score}, #{totalQuestions},
+               #{correctCount}, #{durationSeconds}, #{questionDetails}, #{predictionVersion})
+    </insert>
+
+    <!-- 带用户昵称+科目名的关联结果集 -->
+    <resultMap id="ExamRecordDetailResult" type="com.ruoyi.system.domain.ExamRecord" extends="ExamRecordResult">
+        <result property="nickname" column="nickname"/>
+        <result property="subjectName" column="subject_name"/>
+    </resultMap>
+
+    <select id="selectByUser" resultMap="ExamRecordDetailResult">
+        SELECT e.*, u.nickname, s.name AS subject_name
+        FROM sys_exam_record e
+        LEFT JOIN sys_user u ON u.id = e.user_id
+        LEFT JOIN sys_subject s ON s.id = e.subject_id
+        WHERE e.user_id = #{userId}
+        <if test="subjectId != null">AND e.subject_id = #{subjectId}</if>
+        ORDER BY e.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="ExamRecordDetailResult">
+        SELECT e.*, u.nickname, s.name AS subject_name
+        FROM sys_exam_record e
+        LEFT JOIN sys_user u ON u.id = e.user_id
+        LEFT JOIN sys_subject s ON s.id = e.subject_id
+        WHERE e.id = #{id}
+    </select>
+
+    <!-- 按用户+科目删除模考记录 (考试重置/二战) -->
+    <delete id="deleteByUserAndSubject">
+        DELETE FROM sys_exam_record WHERE user_id = #{userId} AND subject_id = #{subjectId}
+    </delete>
+
+    <!-- P1-3: 按 paperId 检查幂等 -->
+    <select id="existsByPaperId" resultType="boolean">
+        SELECT COUNT(1) > 0 FROM sys_exam_record WHERE paper_id = #{paperId}
+    </select>
+
+</mapper>

@@ -1,0 +1,57 @@
+<view class="container">
+  <!-- 顶部统计与筛选 -->
+  <view class="header-section">
+    <view class="stats-box">
+      <view class="stat-item">
+        <text class="stat-num">{{totalFavorites}}</text>
+        <text class="stat-label">收藏总数</text>
+      </view>
+    </view>
+    
+    <view class="filter-tabs">
+      <view class="tab {{currentTab === 'chapter' ? 'active' : ''}}" bindtap="switchTab" data-tab="chapter">按章节</view>
+      <view class="tab {{currentTab === 'time' ? 'active' : ''}}" bindtap="switchTab" data-tab="time">按时间</view>
+    </view>
+  </view>
+
+  <!-- 收藏列表 -->
+  <scroll-view scroll-y class="list-container" wx:if="{{!isEmpty && favorites.length > 0}}">
+    <view class="question-card" wx:for="{{favorites}}" wx:key="id" bindtap="goToDetail" data-id="{{item.id}}">
+      <view class="card-header">
+        <view class="tag-group">
+          <text class="tag chapter-tag">第 {{item.chapter_id}} 章</text>
+          <text class="tag diff-tag">难度 {{item.difficulty}}</text>
+        </view>
+        <text class="time-text">{{item.favorite_time}}</text>
+      </view>
+      <view class="question-content">{{item.content}}</view>
+      <view class="card-footer">
+        <view class="action-left" catchtap="unfavorite" data-id="{{item.id}}">
+          <text class="icon-star filled">★</text>
+          <text class="cancel-text">取消收藏</text>
+        </view>
+        <button class="btn-practice" catchtap="practiceQuestion" data-id="{{item.id}}">去练习</button>
+      </view>
+    </view>
+    <view class="bottom-space"></view>
+    
+    <!-- 加载更多 Loading 提示 -->
+    <view class="loading-footer" wx:if="{{isLoading && favorites.length > 0}}">
+      <view class="loading-spinner"></view>
+      <text>正在加载更多...</text>
+    </view>
+    <view class="no-more-footer" wx:if="{{!hasMore && favorites.length > 0}}">
+      <text>没有更多收藏了</text>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:elif="{{isEmpty}}">
+    <image class="empty-img" src="/images/empty.png" mode="aspectFit"></image>
+    <text class="empty-text">暂无收藏题目，遇到好题记得点亮星星哦</text>
+    <button class="btn-primary" bindtap="goBack">去刷题</button>
+  </view>
+
+  <!-- 登录弹窗 -->
+  <login-modal showModal="{{isLoginModalShow}}" bind:loginSuccess="onLoginSuccess" bind:loginCancel="onLoginCancel"></login-modal>
+</view>

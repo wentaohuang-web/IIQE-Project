@@ -1,0 +1,118 @@
+<view class="container">
+  <!-- 完成结算页面 -->
+  <view class="finish-card" wx:if="{{isFinished}}" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="finish-icon">🎉</view>
+    <view class="finish-title">完成本次练习！</view>
+    <view class="stats-row" wx:if="{{!isReadonly}}">
+      <view class="stats-item">
+        <text class="num">{{totalCount}}</text>
+        <text class="label">练习题数</text>
+      </view>
+      <view class="stats-item">
+        <text class="num">{{correctCount}}</text>
+        <text class="label">答对题数</text>
+      </view>
+      <view class="stats-item">
+        <text class="num">{{correctPercent}}%</text>
+        <text class="label">正确率</text>
+      </view>
+    </view>
+    <view class="finish-actions">
+      <button class="btn-continue" bindtap="onContinuePractice">{{targetQuestionId ? '返回列表' : '继续练习'}}</button>
+      <button class="btn-home" bindtap="onBackToHome">回课程首页</button>
+    </view>
+  </view>
+
+  <block wx:if="{{!isFinished}}">
+    <view class="study-area">
+      <!-- 顶部进度条 (Boss血条) -->
+      <view class="header">
+        <view class="progress-text"> {{currentIndex + 1}} / {{totalCount}}</view>
+        <view class="boss-hp-bar">
+          <view class="boss-hp-inner" style="width: {{((currentIndex + 1) / totalCount) * 100}}%"></view>
+        </view>
+      </view>
+
+      <swiper class="study-swiper" current="{{currentIndex}}" bindchange="onSwiperChange" duration="300">
+        <swiper-item wx:for="{{questionQueue}}" wx:key="uid" wx:for-item="q" wx:for-index="idx">
+          <!-- 性能优化：懒加载只渲染当前处于可视范围内的接近题目 (复用模考逻辑) -->
+          <block wx:if="{{idx >= currentIndex - 1 && idx <= currentIndex + 1}}">
+            <scroll-view scroll-y class="question-scroll">
+              <!-- 题目区域 -->
+              <view class="question-card">
+              <view class="question-header">
+                <view class="header-left">
+                  <text class="tag">单选</text>
+                  <text class="chapter">第 {{q.chapter_id}} 章</text>
+                </view>
+                <view class="header-right">
+                  <view class="difficulty-stars">
+                    <text class="star {{star <= q.difficulty ? 'active' : ''}}" wx:for="{{[1, 2, 3]}}" wx:for-item="star" wx:key="*this">★</text>
+                  </view>
+                  <view class="btn-report" bindtap="onReportError">报错</view>
+                </view>
+              </view>
+              <view class="question-content">{{q.content}}</view>
+
+              <!-- 选项区域 -->
+              <view class="options-list">
+                <view 
+                  class="option-item {{opt.status}}" 
+                  wx:for="{{q.options}}" 
+                  wx:for-item="opt"
+                  wx:key="index"
+                  bindtap="onSelectOption"
+                  data-qindex="{{idx}}"
+                  data-index="{{index}}"
+                >
+                  <view class="option-prefix">{{opt.prefix}}</view>
+                  <view class="option-text">{{opt.text}}</view>
+                  <view class="option-icon" wx:if="{{opt.status === 'correct'}}">✓</view>
+                  <view class="option-icon" wx:if="{{opt.status === 'wrong'}}">✗</view>
+                </view>
+              </view>
+            </view>
+
+            <!-- 解析区域 (答题后显示) -->
+            <view class="analysis-card" wx:if="{{q.hasAnswered}}">
+              <view class="analysis-header">
+                <text class="title">答案解析</text>
+                <text class="correct-answer">正确答案: {{q.displayAnswer}}</text>
+              </view>
+              <view class="analysis-content">{{q.analysis || '暂无解析'}}</view>
+            </view>
+          </scroll-view>
+          </block>
+        </swiper-item>
+      </swiper>
+      
+      <!-- 底部操作栏 (提取到组件外部，只通过 currentIndex 渲染状态) -->
+      <!-- C2: 未答题状态下显示跳过按钮，允许用户挂起难题 -->
+      <view class="action-bar" wx:if="{{!questionQueue[currentIndex].hasAnswered && !isReadonly && studyMode === 'mix'}}">
+        <button class="btn-skip" bindtap="onSkipQuestion">跳过</button>
+      </view>
+      <view class="action-bar" wx:if="{{questionQueue[currentIndex].hasAnswered}}">
+        <view class="btn-icon-favorite {{questionQueue[currentIndex].isFavorited ? 'active' : ''}}" bindtap="onToggleFavorite" wx:if="{{!isReadonly}}">
+          <text class="icon">{{questionQueue[currentIndex].isFavorited ? '★' : '☆'}}</text>
+        </view>
+        <view class="btn-icon-ai" bindtap="onAskAI">
+          <image class="ai-icon-img" src="../../images/aim.png" mode="aspectFit"></image>
+        </view>
+        <button class="btn-master" bindtap="onMastered" wx:if="{{questionQueue[currentIndex].isAnswerCorrect && !isReadonly}}">秒懂</button>
+          <button class="btn-next" bindtap="onNextQuestion">{{currentIndex >= questionQueue.length - 1 ? '完成练习' : (isReadonly ? '看下一题' : '下一题')}}</button>
+      </view>
+    </view>
+
+    <!-- 撤销 Toast -->
+    <view class="undo-toast" wx:if="{{showUndoToast}}">
+      <text>已标记为掌握，不再复习</text>
+      <view class="undo-btn" bindtap="onUndo">撤销 ({{undoCountdown}}s)</view>
+    </view>
+  </block>
+
+  <!-- 升级 VIP 弹窗 -->
+  <upgrade-modal id="upgradeModal" showModal="{{isUpgradeModalShow}}" bind:modalUpgradeClose="onUpgradeClose"></upgrade-modal>
+
+  <!-- 登录组件 -->
+  <login-modal showModal="{{isLoginModalShow}}" bind:loginSuccess="onLoginSuccess" bind:loginCancel="onLoginCancel" bind:modalClose="onModalClose"></login-modal>
+</view>

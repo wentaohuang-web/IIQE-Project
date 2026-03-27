@@ -1,0 +1,97 @@
+<view class="app-container">
+    <view class="page-info">
+        <view class="page-title">{{rechargeConfig.pageTitle}}</view>
+        <view class="page-desc">{{rechargeConfig.pageDesc}}</view>
+    </view>
+
+    <!-- 套餐列表 -->
+    <view class="package-container">
+        <view wx:for="{{rechargeConfig.packages}}" wx:key="title"
+              class="package-card {{item.active ? 'active' : ''}}"
+              bindtap="selectPackage"
+              data-goodsId="{{item.goodsId}}"
+              data-index="{{index}}">
+            <view class="card-left">
+                <view class="title">
+                    {{item.title}}
+                    <text class="tag-best" wx:if="{{item.tag}}">{{item.tag}}</text>
+                </view>
+                <view class="desc">{{item.desc}}</view>
+                <view class="benefit-tag">{{item.benefit}}</view>
+            </view>
+            <view class="card-right">
+                <view class="price"><text>¥</text>{{item.price}}</view>
+                <view class="old-price">¥{{item.oldPrice}}</view>
+            </view>
+        </view>
+    </view>
+
+    <!-- 会员权益 -->
+    <view class="benefit-card">
+        <view class="benefit-title">{{rechargeConfig.benefitTitle}}</view>
+        <view class="benefit-list">
+            <rich-text nodes="{{rechargeConfig.benefitList}}"></rich-text>
+        </view>
+    </view>
+
+    <!-- 优惠码 -->
+    <view class="benefit-card">
+        <view class="benefit-title-wrapper">
+            <view class="benefit-title">优惠码</view>
+            <view class="select-coupon-btn" bindtap="handleOpenCouponPopup" wx:if="{{couponList.length > 0}}">您有可用优惠券 〉</view>
+        </view>
+        <view class="coupon-container-wrapper">
+            <view class="coupon-container">
+                <input class="coupon-input" placeholder="请输入优惠码" value="{{couponCode}}" bindinput="handleCouponInput" />
+                <view class="btn-apply {{isCouponValid ? 'success' : (couponCode ? '' : 'disabled')}}" bindtap="handleApplyCoupon">
+                    {{isCouponValid ? '已用' : '应用'}}
+                </view>
+            </view>
+        </view>
+        <view class="coupon-msg {{isCouponValid ? 'success' : 'error'}}" wx:if="{{couponMsg}}">{{couponMsg}}</view>
+        
+        <!-- 价格明细 -->
+        <view class="price-detail" wx:if="{{isCouponValid}}">
+            <view class="detail-row">
+                <text>原价</text>
+                <text>¥{{originalPrice}}</text>
+            </view>
+            <view class="detail-row discount">
+                <text>优惠减免</text>
+                <text>- ¥{{discountAmount}}</text>
+            </view>
+            <view class="detail-row total">
+                <text>实付</text>
+                <text class="total-price">¥{{payPrice}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="footer-btn-container">
+        <button class="btn-submit" bindtap="handleRechargeSubmit">{{rechargeConfig.btnSubmit}}</button>
+        <view class="agreement">{{rechargeConfig.agreement}}</view>
+    </view>
+
+    <view class="custom-mask" wx:if="{{showCouponDropdown}}" bindtap="handleCloseCouponPopup"></view>
+    <view class="custom-popup {{showCouponDropdown ? 'show' : ''}}">
+        <view class="popup-header">
+            <text class="popup-title">可用优惠券</text>
+            <view class="popup-close-btn" bindtap="handleCloseCouponPopup">✕</view>
+        </view>
+        <scroll-view scroll-y class="popup-scroll-view">
+            <view class="popup-coupon-list" wx:if="{{couponList.length > 0}}">
+                <view class="popup-coupon-item" wx:for="{{couponList}}" wx:key="code" bindtap="selectCouponFromList" data-code="{{item.code}}">
+                    <view class="p-c-left">
+                        <view class="p-c-name">{{item.name}}</view>
+                        <view class="p-c-desc" wx:if="{{item.ruleDesc || item.desc}}">{{item.ruleDesc || item.desc}}</view>
+                        <view class="p-c-code">券码: {{item.code}}</view>
+                    </view>
+                    <view class="p-c-right">
+                        <view class="p-btn-use {{couponCode === item.code ? 'selected' : ''}}">{{couponCode === item.code ? '当前选中' : '去使用'}}</view>
+                    </view>
+                </view>
+            </view>
+            <view class="popup-empty" wx:else>暂无可用优惠券</view>
+        </scroll-view>
+    </view>
+</view>

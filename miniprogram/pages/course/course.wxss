@@ -1,0 +1,787 @@
+/* 页面整体背景 */
+page {
+  background-color: var(--bg-body, #F5F7FB);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica,
+    Segoe UI, Arial, Roboto, 'PingFang SC', 'miui', 'Hiragino Sans GB', 'Microsoft Yahei',
+    sans-serif;
+}
+
+/* --- 自定义导航栏 --- */
+.custom-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background-color: var(--bg-body, #F5F7FB); /* 与页面背景一致 */
+  box-sizing: border-box;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 44px;
+}
+
+.nav-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; /* 增加点击区域 */
+  height: 100%;
+}
+
+.back-arrow {
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid var(--text-main, #2B2F3A);
+  border-bottom: 2px solid var(--text-main, #2B2F3A);
+  transform: rotate(45deg);
+}
+
+.nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-main, #2B2F3A);
+}
+
+/* --- 重置周期横幅 --- */
+.retake-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fffbe6;
+  padding: 24rpx 32rpx;
+  margin: 16rpx 32rpx 0;
+  border-radius: 16rpx;
+  border: 1rpx solid #ffe58f;
+}
+
+.retake-text {
+  font-size: 28rpx;
+  color: #d48806;
+  font-weight: 500;
+}
+
+.retake-arrow {
+  font-size: 32rpx;
+  color: #d48806;
+}
+
+/* --- 主容器 --- */
+.container {
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+/* --- 课程卡片 --- */
+.course-card {
+  background-color: var(--card-bg, #fff);
+  border-radius: var(--radius-card, 24rpx);
+  padding: 32rpx;
+  box-shadow: var(--shadow-card, 0 4rpx 16rpx rgba(0, 0, 0, 0.05));
+  margin-bottom: 48rpx;
+}
+
+.card-header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+
+/* 书籍封面 */
+.book-cover {
+  width: 160rpx;
+  height: 220rpx;
+  border-radius: 8rpx;
+  background-color: var(--primary-light, #E0F7F8); /* 图片加载失败时的占位色 */
+  flex-shrink: 0;
+  margin-right: 24rpx;
+  box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+/* 标题行 */
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.course-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: var(--text-main, #2B2F3A);
+  flex: 1;
+  margin-right: 16rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.edit-btn {
+  font-size: 22rpx;
+  color: #d48806;
+  background-color: #fffbe6;
+  padding: 6rpx 16rpx;
+  border-radius: 24rpx;
+  white-space: nowrap;
+  border: 1rpx solid #ffe58f;
+}
+
+.progress-container {
+  margin-bottom: 24rpx;
+}
+
+/* 进度条背景 */
+.progress-bar {
+  height: 12rpx;
+  background-color: #E9EDF5;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+/* 进度条填充 */
+.progress-fill {
+  height: 100%;
+  background: var(--primary-gradient, linear-gradient(135deg, #2EC7C9 0%, #27B7B9 100%));
+  border-radius: 6rpx;
+}
+
+/* 统计数据行 */
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 统计标签 (灰色圆角背景) */
+.stat-chip {
+  background-color: var(--bg-body, #F5F7FB);
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.stat-chip text {
+  font-size: 24rpx;
+  color: var(--text-sub, #6B778C);
+}
+
+/* --- 今日计划区域 --- */
+.section-header {
+  margin-bottom: 32rpx;
+}
+
+.section-header text {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: var(--text-main, #2B2F3A);
+}
+
+.plan-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 48rpx;
+  padding: 0;
+  margin-left: -12rpx;
+  margin-right: -12rpx;
+}
+
+.plan-item {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg, #fff);
+  padding: 24rpx 32rpx;
+  border-radius: 24rpx;
+  flex: 1;
+  margin: 0 12rpx;
+  box-shadow: var(--shadow-card, 0 4rpx 16rpx rgba(0, 0, 0, 0.04));
+}
+
+.plan-label {
+  font-size: 28rpx;
+  color: var(--text-sub, #6B778C);
+  margin-bottom: 16rpx;
+}
+
+.plan-value-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.plan-num {
+  font-size: 64rpx;
+  font-weight: bold;
+  color: var(--text-main, #2B2F3A);
+  line-height: 1;
+}
+
+.plan-total {
+  font-size: 32rpx;
+  color: var(--text-sub, #6B778C);
+  margin-left: 8rpx;
+}
+
+/* --- 操作按钮 --- */
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-bottom: 64rpx;
+}
+
+.primary-btn {
+  flex: 1;
+  background: var(--primary-gradient, linear-gradient(135deg, #2EC7C9 0%, #27B7B9 100%));
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  padding: 24rpx 0;
+  border-radius: 48rpx;
+  line-height: 1.5;
+  margin: 0; /* 覆盖默认button边距 */
+  box-shadow: 0 8rpx 20rpx rgba(46, 199, 201, 0.3);
+}
+
+/* 去除button默认边框 */
+.primary-btn::after {
+  border: none;
+}
+
+.btn-hover {
+  opacity: 0.8;
+  transform: scale(0.98);
+  transition: all 0.2s;
+}
+
+/* --- 底部功能宫格 --- */
+.feature-grid {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 48rpx;
+  background-color: var(--card-bg, #fff);
+  border-radius: var(--radius-card, 24rpx);
+  padding: 32rpx 16rpx;
+  box-shadow: var(--shadow-card, 0 4rpx 16rpx rgba(0, 0, 0, 0.03));
+}
+
+/* --- 备考资料宫格 (新增) --- */
+.resource-grid {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 48rpx;
+  background-color: var(--card-bg, #fff);
+  border-radius: var(--radius-card, 24rpx);
+  padding: 32rpx 24rpx;
+  box-shadow: var(--shadow-card, 0 4rpx 16rpx rgba(0, 0, 0, 0.03));
+}
+
+.resource-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.resource-icon-wrapper {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+}
+
+.resource-icon {
+  font-size: 40rpx;
+}
+
+.resource-label {
+  font-size: 24rpx;
+  color: var(--text-main, #2B2F3A);
+  font-weight: 500;
+}
+
+/* 资料图标背景色 */
+.bg-blue { background-color: #e6f4ff; }
+.bg-green { background-color: #f6ffed; }
+.bg-orange { background-color: #fff7e6; }
+.bg-purple { background-color: #f9f0ff; }
+
+.grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+}
+
+/* 图标容器 */
+.icon-wrapper {
+  width: 88rpx;
+  height: 88rpx;
+  background-color: var(--bg-body, #F5F7FB);
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.grid-item:active .icon-wrapper {
+  transform: scale(0.95);
+  background-color: #E9EDF5;
+}
+
+.grid-icon {
+  font-size: 44rpx;
+}
+
+.grid-label {
+  font-size: 24rpx;
+  color: var(--text-main, #2B2F3A);
+  font-weight: 500;
+}
+
+/* 右上角 Badge (如 NEW) */
+.badge {
+  position: absolute;
+  top: -12rpx;
+  right: -12rpx;
+  font-size: 18rpx;
+  color: #fff;
+  padding: 4rpx 8rpx;
+  border-radius: 12rpx;
+  line-height: 1;
+}
+
+.badge.red {
+  background-color: var(--red-text, #FF6B6B);
+  border: 2rpx solid #fff;
+}
+
+/* 右下角 SubBadge (如 A) */
+.sub-badge {
+  position: absolute;
+  bottom: -4rpx;
+  right: -4rpx;
+  background-color: var(--red-text, #FF6B6B);
+  color: #fff;
+  font-size: 16rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #fff;
+}
+
+/* --- 倒计时与进度文字 --- */
+.countdown-row {
+  margin-bottom: 16rpx;
+}
+
+.countdown-text {
+  font-size: 28rpx;
+  color: var(--text-sub, #6B778C);
+}
+
+.highlight-days {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: var(--red-text, #FF6B6B);
+  margin: 0 8rpx;
+}
+
+.stat-text {
+  font-size: 24rpx;
+  color: var(--text-sub, #6B778C);
+}
+
+.stat-percent {
+  font-size: 24rpx;
+  color: var(--primary-color, #2EC7C9);
+  font-weight: bold;
+}
+
+/* --- 预测分仪表盘 --- */
+.score-dashboard {
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  margin-bottom: 48rpx;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 红绿灯状态 */
+.score-dashboard.red {
+  background: linear-gradient(135deg, #FF8E8E, #FF6B6B);
+  box-shadow: 0 8rpx 24rpx rgba(255, 107, 107, 0.3);
+}
+
+.score-dashboard.orange {
+  background: linear-gradient(135deg, #FFD075, #FFA940);
+  box-shadow: 0 8rpx 24rpx rgba(255, 169, 64, 0.3);
+}
+
+.score-dashboard.green {
+  background: var(--primary-gradient, linear-gradient(135deg, #2EC7C9 0%, #27B7B9 100%));
+  box-shadow: 0 8rpx 24rpx rgba(46, 199, 201, 0.3);
+}
+
+.score-header {
+  font-size: 28rpx;
+  opacity: 0.9;
+  margin-bottom: 16rpx;
+}
+
+.score-body {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 16rpx;
+}
+
+.score-value {
+  font-size: 96rpx;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.score-unit {
+  font-size: 32rpx;
+  margin-left: 8rpx;
+  opacity: 0.9;
+}
+
+.score-footer {
+  font-size: 24rpx;
+  opacity: 0.9;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8rpx 24rpx;
+  border-radius: 32rpx;
+}
+
+/* 考期日历弹窗 */
+.modal-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s;
+}
+.modal-mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.calendar-modal {
+  width: 100%;
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 32rpx;
+  box-sizing: border-box;
+  transform: translateY(100%);
+  transition: all 0.3s;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+.modal-mask.show .calendar-modal {
+  transform: translateY(0);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+.modal-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: var(--text-main, #2B2F3A);
+}
+.close-btn {
+  font-size: 48rpx;
+  color: #999;
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  text-align: center;
+}
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding: 0 32rpx;
+}
+.current-month {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+.arrow {
+  font-size: 48rpx;
+  color: var(--primary-color, #2EC7C9);
+  padding: 0 24rpx;
+}
+.weekdays {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 16rpx;
+  color: var(--text-sub, #6B778C);
+  font-size: 24rpx;
+}
+.weekdays text {
+  width: 14.28%;
+  text-align: center;
+}
+.days-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.day-cell {
+  width: 14.28%;
+  height: 80rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--text-main, #2B2F3A);
+  position: relative;
+  margin-bottom: 16rpx;
+}
+.day-cell.empty {
+  pointer-events: none;
+}
+.day-cell.has-exam text {
+  font-weight: bold;
+}
+.day-cell .dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 8rpx;
+  /* 默认为青色 */
+  background-color: var(--primary-color, #2EC7C9); 
+}
+.day-cell .dot.computer {
+   background-color: #FF9F43;
+}
+.day-cell .dot.written {
+   background-color: var(--primary-color, #2EC7C9);
+}
+.day-cell .dot.both {
+   background-color: #A55EEA;
+}
+.day-cell.selected text {
+  /* 默认为青色 */
+  background-color: var(--primary-color, #2EC7C9); 
+  color: #fff;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  border-radius: 50%;
+}
+
+/* 选中日期的背景色根据类型变化 */
+.day-cell.selected.written text {
+  background-color: var(--primary-color, #2EC7C9); /* 笔试：青色 */
+}
+.day-cell.selected.both text {
+  background-color: #A55EEA; /* 混合：紫色 */
+}
+.day-cell.selected.computer text {
+  background-color: #FF9F43; /* 机考：橙色 */
+}
+
+.day-cell.selected .dot {
+  background-color: #fff !important; /* Force validation to show white dot on selection */
+  opacity: 0.8;
+}
+
+.exam-details {
+  flex: 1;
+  margin-top: 32rpx;
+  border-top: 1rpx solid #eee;
+  padding-top: 32rpx;
+  min-height: 300rpx;
+}
+
+/* 详情页标题颜色根据类型变化 */
+.detail-date {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 24rpx;
+  color: var(--primary-color, #2EC7C9); /* 默认/机考 */
+}
+.detail-date.computer {
+  color: #FF9F43;
+}
+.detail-date.written {
+  color: var(--primary-color, #2EC7C9);
+}
+.detail-date.both {
+  color: #A55EEA;
+}
+
+.exam-type-group {
+  margin-bottom: 24rpx;
+}
+.type-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: var(--text-main, #2B2F3A);
+  margin-bottom: 16rpx;
+  display: flex;
+  align-items: center;
+}
+.type-title::before {
+  content: '';
+  width: 6rpx;
+  height: 24rpx;
+  /* 默认颜色 */
+  background: var(--primary-color, #2EC7C9);
+  margin-right: 12rpx;
+  border-radius: 4rpx;
+}
+.type-title.computer::before {
+  background: #FF9F43;
+}
+.type-title.written::before {
+  background: var(--primary-color, #2EC7C9);
+}
+.type-title.both::before {
+  background: #A55EEA;
+}
+.slot-item {
+  background: var(--bg-body, #F5F7FB);
+  padding: 20rpx;
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+}
+.slot-time {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--text-main, #2B2F3A);
+  margin-bottom: 8rpx;
+}
+.slot-loc {
+  font-size: 24rpx;
+  color: var(--text-sub, #6B778C);
+}
+.no-exam {
+  text-align: center;
+  color: var(--text-sub, #6B778C);
+  font-size: 28rpx;
+  padding: 48rpx 0;
+}
+
+/* 考期日历图例 */
+.calendar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 32rpx;
+  margin-bottom: 32rpx; /* 增加底部间距 */
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: var(--text-sub, #6B778C);
+}
+.legend-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  /* 默认背景色，虽然具体类会覆盖 */
+  background-color: #ddd; 
+}
+
+/* 具体颜色定义 */
+.legend-dot.computer, .day-cell .dot.computer {
+  background-color: #FF9F43; /* 对应机考：橙色 */
+}
+.legend-dot.written, .day-cell .dot.written {
+  background-color: var(--primary-color, #2EC7C9); /* 对应笔试：青色 */
+}
+.legend-dot.both, .day-cell .dot.both { 
+  background-color: #A55EEA; /* 混合考试：紫色 */
+}
+
+/* 弹窗免责声明 */
+.disclaimer {
+  margin-top: 32rpx;
+  padding: 16rpx 24rpx;
+  background-color: var(--bg-body, #F5F7FB);
+  border-radius: 12rpx;
+  margin-bottom: 12rpx; /* 留出底部边距 */
+}
+
+.disclaimer text {
+  font-size: 22rpx;
+  color: var(--text-sub, #6B778C);
+  line-height: 1.5;
+  display: block;
+  text-align: center;
+}
+
+/* 编辑模式下的控制区 */
+.edit-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+  background-color: var(--bg-body, #F5F7FB);
+  padding: 16rpx 24rpx;
+  border-radius: 12rpx;
+}
+.selected-date-display {
+  font-size: 28rpx;
+  color: var(--text-main, #2B2F3A);
+  font-weight: bold;
+}
+.confirm-date-btn {
+  font-size: 24rpx;
+  background-color: var(--primary-color, #2EC7C9);
+  color: #fff;
+  padding: 12rpx 24rpx;
+  border-radius: 32rpx;
+  line-height: 1.5;
+  margin: 0;
+}
+.confirm-date-btn.disabled {
+  background-color: #ddd;
+  color: #999;
+}
+.detail-label {
+  font-size: 24rpx;
+  color: var(--text-sub, #6B778C);
+  margin-bottom: 16rpx;
+}

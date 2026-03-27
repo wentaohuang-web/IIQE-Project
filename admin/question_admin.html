@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题库管理 - IIQE千题刷后台管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/ruoyi.css">
+    <script src="js/api.js"></script>
+</head>
+<body class="bg-[#f0f2f5] overflow-hidden text-[14px]">
+<div class="flex h-screen w-full">
+    
+    <!-- Sidebar -->
+    <script src="js/sidebar.js"></script>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f3f4f7]">
+        <!-- Header -->
+        <header class="h-[50px] bg-white shadow-[0_1px_4px_rgba(0,21,41,0.08)] flex justify-between px-4 z-10 shrink-0">
+            <div class="flex items-center">
+                <div class="cursor-pointer text-[#5a5e66] hover:bg-[#f9f9f9] p-2 text-[20px] rounded"><i class="fas fa-outdent"></i></div>
+                <div class="ml-4 text-[14px]">
+                    <span class="text-[#97a8be]">首页 /</span> <span class="text-[#303133]">题库管理</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 pr-2">
+                <div class="flex items-center cursor-pointer ml-2">
+                    <img alt="Admin Avatar" src="https://ui-avatars.com/api/?name=Admin&background=1890ff&color=fff" class="w-[40px] h-[40px] rounded-[10px]">
+                </div>
+            </div>
+        </header>
+
+        <!-- Tags View -->
+        <div class="h-[34px] flex items-center bg-white border-b border-[#d8dce5] shadow-[0_1px_3px_0_rgba(0,0,0,0.12)] px-4 space-x-1 shrink-0 overflow-x-auto text-[12px]">
+            <a href="index_admin.html" class="inline-flex items-center px-3 py-1 bg-white text-[#495060] border border-[#d8dce5] rounded-sm hover:bg-[#f2f2f2]">首页</a>
+            <a href="question_admin.html" class="inline-flex items-center px-3 py-1 bg-[#42b983] text-white border border-[#42b983] rounded-sm">
+                <span class="w-2 h-2 rounded-full bg-white mr-2"></span> 题库管理
+                <i class="fas fa-times ml-2 text-[10px] hover:bg-white hover:text-[#42b983] rounded-full p-[2px]"></i>
+            </a>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-[20px]">
+            
+            <!-- Search Form -->
+            <div class="bg-white rounded-[4px] shadow-sm p-[20px] mb-[15px] border border-[#ebeef5]">
+                <form class="flex flex-wrap gap-x-6 gap-y-4 items-center">
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[60px] text-right">科目章节</label>
+                        <select id="searchSubjectId" aria-label="科目章节" class="el-input__inner w-[160px] mr-2">
+                            <option value="">所有科目</option>
+                            <option value="1">保单原理 (卷一)</option>
+                        </select>
+                        <select id="searchChapterId" aria-label="科目章节子项" class="el-input__inner w-[160px]">
+                            <option value="">所有章节</option>
+                            <option value="c3">Ch 3: 规管架构</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[60px] text-right">难度级别</label>
+                        <select id="searchDifficulty" aria-label="难度级别" class="el-input__inner w-[140px]">
+                            <option value="">所有难度</option>
+                            <option value="0">0 - 简单</option>
+                            <option value="3">3 - 地狱</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[60px] text-right">题目状态</label>
+                        <select id="searchStatus" aria-label="题目状态" class="el-input__inner w-[140px]">
+                            <option value="">所有状态</option>
+                            <option value="1">正常上架</option>
+                            <option value="2">用户报错(熔断中)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[60px] text-right">题目内容</label>
+                        <input id="searchKeyword" aria-label="题目内容" class="el-input__inner w-[240px]" placeholder="搜索题目模糊匹配..." type="text">
+                    </div>
+                    <div class="ml-4">
+                        <button id="btnSearchQuestion" type="button" class="el-button el-button--primary"><i class="fas fa-search mr-1"></i> 搜索</button>
+                        <button id="btnResetQuestion" type="button" class="el-button"><i class="fas fa-sync-alt mr-1"></i> 重置</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Table Container -->
+            <div class="bg-white rounded-[4px] shadow-sm p-[20px] border border-[#ebeef5]">
+                <!-- Toolbar -->
+                <div class="flex space-x-2 mb-4 justify-between">
+                    <div>
+                        <button class="el-button el-button--primary" onclick="openEditModal(false)"><i class="fas fa-plus mr-1"></i> 新增题目</button>
+                        <button class="el-button el-button--success" disabled><i class="fas fa-edit mr-1"></i> 修改</button>
+                        <button class="el-button el-button--danger" disabled><i class="fas fa-trash-alt mr-1"></i> 删除</button>
+                        <button class="el-button el-button--info" onclick="document.getElementById('importModal').classList.remove('hidden')"><i class="fas fa-file-import mr-1"></i> 批量导入</button>
+                        <button id="btnExportQuestion" class="el-button el-button--warning"><i class="fas fa-download mr-1"></i> 导出</button>
+                    </div>
+                    <button id="btnRecalcQuestion" class="el-button text-[#1890ff]"><i class="fas fa-sync mr-1"></i>重算难度系数 (基于近30天)</button>
+                </div>
+
+                <!-- Table -->
+                <table class="w-full text-left el-table">
+                    <thead>
+                        <tr>
+                            <th class="pl-[10px] w-12"><input aria-label="全选" type="checkbox" class="cursor-pointer"></th>
+                            <th class="w-24">ID</th>
+                            <th class="w-[30%]">题目内容</th>
+                            <th class="w-2/12">科目/章节</th>
+                            <th class="w-[10%] text-center">系统难度</th>
+                            <th class="w-[10%] text-center">系统统计</th>
+                            <th class="w-[8%] text-center">状态</th>
+                            <th class="w-[5%] text-center">押题</th>
+                            <th class="text-center w-28">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questionTableBody">
+                        <tr>
+                            <td class="pl-[10px]"><input aria-label="选择" type="checkbox" class="cursor-pointer"></td>
+                            <td class="text-[#909399] text-[12px]">q_12345</td>
+                            <td>
+                                <div class="line-clamp-2 text-[#303133]">根据《保险业条例》，以下哪项不属于授权保险人的基本要求？</div>
+                            </td>
+                            <td>
+                                <div class="font-medium text-[#409eff]">卷一</div>
+                                <div class="text-[12px] text-[#909399] mt-0.5">Ch 3: 规管架构</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-block px-2 border border-[#fde2e2] text-[#f56c6c] bg-[#fef0f0] rounded text-[12px]">3 (地狱)</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="text-[12px]">总作答: <span class="font-medium">1,240</span></div>
+                                <div class="text-[12px] text-[#f56c6c]">错误率: 72%</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-block px-1.5 py-0.5 border border-[#e1f3d8] text-[#67c23a] bg-[#f0f9eb] rounded text-[11px]">正常</span>
+                            </td>
+                            <td class="text-center">
+                                <i class="fas fa-times-circle text-[#c0c4cc]"></i>
+                            </td>
+                            <td class="text-center space-x-2">
+                                <button aria-label="修改" class="el-button el-button--text" onclick="openEditModal(false)"><i class="fas fa-edit mr-1"></i>修改</button>
+                                <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt mr-1"></i>删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="pl-[10px]"><input aria-label="选择" type="checkbox" class="cursor-pointer"></td>
+                            <td class="text-[#909399] text-[12px]">q_88921</td>
+                            <td>
+                                <div class="line-clamp-2 text-[#303133]">以下哪项属于最高诚信原则（Utmost Good Faith）的体现？</div>
+                            </td>
+                            <td>
+                                <div class="font-medium text-[#409eff]">卷一</div>
+                                <div class="text-[12px] text-[#909399] mt-0.5">Ch 2: 保险原则</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-block px-2 border border-[#e1f3d8] text-[#67c23a] bg-[#f0f9eb] rounded text-[12px]">0 (简单)</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="text-[12px]">总作答: <span class="font-medium">5,200</span></div>
+                                <div class="text-[12px] text-[#67c23a]">错误率: 8%</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-block px-1.5 py-0.5 border border-[#fde2e2] text-[#f56c6c] bg-[#fef0f0] rounded text-[11px] cursor-help" title="用户报错: 选项A有错别字">用户报错</span>
+                            </td>
+                            <td class="text-center">
+                                <i class="fas fa-check-circle text-[#67c23a]"></i>
+                            </td>
+                            <td class="text-center space-x-2">
+                                <button aria-label="修改" class="el-button el-button--text" onclick="openEditModal(true)"><i class="fas fa-edit mr-1"></i>修改</button>
+                                <button aria-label="删除" class="el-button el-button--text text-danger"><i class="fas fa-trash-alt mr-1"></i>删除</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="flex justify-end items-center mt-4 text-[13px] text-[#606266]">
+                    <span class="mr-4">共 3,420 条</span>
+                    <button aria-label="上一页" class="px-2 py-1 bg-[#f4f4f5] rounded text-[#c0c4cc] mr-1 cursor-not-allowed"><i class="fas fa-angle-left"></i></button>
+                    <button class="px-3 py-1 bg-[#1890ff] text-white rounded mr-1">1</button>
+                    <button class="px-3 py-1 bg-[#f4f4f5] hover:bg-[#dcdfe6] text-[#606266] rounded mr-1">2</button>
+                    <button class="px-3 py-1 bg-[#f4f4f5] hover:bg-[#dcdfe6] text-[#606266] rounded mr-1">3</button>
+                    <button aria-label="下一页" class="px-2 py-1 bg-[#f4f4f5] rounded text-[#606266]"><i class="fas fa-angle-right"></i></button>
+                    <select aria-label="分页限制" class="ml-4 border border-[#dcdfe6] rounded px-2 py-1 bg-white outline-none">
+                        <option>10条/页</option>
+                        <option>20条/页</option>
+                    </select>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Add/Edit Question Modal -->
+<div id="addQuestionModal" class="fixed inset-0 bg-black bg-opacity-50 z-[2000] flex items-center justify-center hidden">
+    <div class="bg-white rounded w-[800px] flex flex-col shadow-[0_1px_3px_rgba(0,0,0,0.3)] max-h-[90vh]">
+        <!-- Header -->
+        <div class="flex justify-between items-center px-[20px] pt-[20px] pb-[10px] shrink-0 border-b border-[#f2f6fc]">
+            <h3 class="text-[18px] text-[#303133] m-0 font-normal">新增/编辑题目 (表目)</h3>
+            <button title="关闭" aria-label="关闭" class="text-[#909399] hover:text-[#1890ff] cursor-pointer bg-transparent border-none outline-none" onclick="document.getElementById('addQuestionModal').classList.add('hidden')">
+                <i class="fas fa-times text-[16px]"></i>
+            </button>
+        </div>
+        <!-- Body -->
+        <div class="p-[20px] text-[14px] text-[#606266] overflow-y-auto flex-1">
+            <form class="space-y-[20px]">
+                
+                <!-- Report Info (Visible only when editing a reported question) -->
+                <div id="reportInfoArea" class="hidden bg-[#fdf6ec] border border-[#faecd8] p-[12px] rounded text-[#e6a23c] text-[13px] items-start mb-[15px]">
+                    <i class="fas fa-exclamation-triangle mt-[3px] mr-[8px]"></i>
+                    <div>
+                        <p class="m-0 mb-[4px] font-bold text-[#e6a23c]">此题目已被用户报错并暂时下架，请优先核实并修正：</p>
+                        <p class="m-0 text-[#606266]"><strong>报错原因：</strong> <span id="reportReasonText">选项A的内容有错别字。</span> <em>(报错用户: 张*, 时间: 2024-05-18)</em></p>
+                    </div>
+                </div>
+
+                <!-- Category -->
+                <div class="flex items-center">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold relative after:content-['*'] after:text-[#f56c6c] after:absolute after:-left-[10px] after:top-[2px]">归属分类</label>
+                        <select aria-label="科目" class="el-input__inner w-[200px] mr-[10px]">
+                            <option value="">请选择所属大类...</option>
+                            <option value="iiqe" selected>香港保险中介人考试</option>
+                        </select>
+                        <select aria-label="试卷" class="el-input__inner w-[200px] mr-[10px]">
+                            <option value="">请选择科目...</option>
+                            <option value="p1">保单原理及实务 (卷一)</option>
+                            <option value="p2">一般保险 (卷二)</option>
+                            <option value="p3">长期保险 (卷三)</option>
+                        </select>
+                        <select aria-label="章节" class="el-input__inner w-[200px]">
+                            <option value="">请选择章节...</option>
+                            <option value="c1">Ch 1: 风险及保险</option>
+                            <option value="c2">Ch 2: 保险原则</option>
+                            <option value="c3">Ch 3: 规管架构</option>
+                        </select>
+                </div>
+                
+                <!-- Content -->
+                <div class="flex items-start">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold mt-[8px] relative after:content-['*'] after:text-[#f56c6c] after:absolute after:-left-[10px] after:top-[2px]">题目内容</label>
+                    <textarea class="el-input__inner min-h-[80px] h-auto w-full py-[8px] leading-normal resize-y" placeholder="请输入题目主要内容..."></textarea>
+                </div>
+
+                <!-- Options -->
+                <div class="flex items-start">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold mt-[8px] relative after:content-['*'] after:text-[#f56c6c] after:absolute after:-left-[10px] after:top-[2px]">选项列表</label>
+                    <div class="flex-1">
+                        <div id="optionsContainer" class="space-y-[10px]">
+                            <!-- Options will be rendered here via JS -->
+                        </div>
+                        <div class="mt-[15px] flex items-center justify-between">
+                            <button type="button" class="el-button el-button--text text-[#67c23a]" onclick="addOptionItem()">
+                                <i class="fas fa-plus-circle mr-1"></i> 添加更多选项
+                            </button>
+                            <div class="text-[12px] text-[#909399]"><i class="fas fa-info-circle"></i> 勾选右侧单选框设置唯一正确答案</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis -->
+                <div class="flex items-start">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold mt-[8px]">题目解析</label>
+                    <textarea class="el-input__inner min-h-[80px] h-auto w-full py-[8px] leading-normal resize-y" placeholder="请输入题目解析内容 (选填)..."></textarea>
+                </div>
+
+                <!-- Reference -->
+                <div class="flex items-start">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold mt-[8px]">参考资料</label>
+                    <textarea class="el-input__inner min-h-[80px] h-auto w-full py-[8px] leading-normal resize-y" placeholder="请输入参考资料内容 (选填)..."></textarea>
+                </div>
+
+                <!-- Other Props -->
+                <div class="flex items-center">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold">其他属性</label>
+                    <div class="flex items-center space-x-[40px] flex-1">
+                        <div class="flex items-center">
+                            <span class="mr-[10px]">难度等级</span>
+                            <select aria-label="核心难度" class="el-input__inner w-[120px]">
+                                <option value="0">0 - 简单</option>
+                                <option value="1" selected>1 - 普通</option>
+                                <option value="2">2 - 困难</option>
+                                <option value="3">3 - 地狱</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="mr-[10px]">强制押题</span>
+                            <!-- Switch -->
+                            <label class="el-switch" title="开启后将绕过算法池控制，直接强制推送给学生">
+                                <input aria-label="押题开关" type="checkbox" class="el-switch__input" onchange="this.parentElement.classList.toggle('is-checked')">
+                                <span class="el-switch__core"></span>
+                            </label>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="mr-[10px]">上架状态</span>
+                            <!-- Switch -->
+                            <label class="el-switch is-checked" title="关闭后题目将被下架(熔断)，不会被用户抽到">
+                                <input aria-label="上架开关" type="checkbox" checked class="el-switch__input" onchange="this.parentElement.classList.toggle('is-checked')">
+                                <span class="el-switch__core"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <!-- Footer -->
+        <div class="px-[20px] py-[15px] border-t border-[#f2f6fc] shrink-0 flex justify-between items-center">
+            <!-- Left side options for report resolving -->
+            <div id="resolveReportWrap" class="hidden flex items-center">
+                <label class="flex items-center cursor-pointer text-[#606266] hover:text-[#1890ff]">
+                    <input type="checkbox" id="resolveReportCheckbox" checked class="mr-[5px] w-[14px] h-[14px]">
+                    <span class="text-[14px]">保存时将该报错标记为“已修复”</span>
+                </label>
+            </div>
+            <div id="emptyResolveSpace" class="block"></div>
+
+            <!-- Right side buttons -->
+            <div class="text-right">
+                <button class="el-button mr-[10px]" onclick="document.getElementById('addQuestionModal').classList.add('hidden')">取消</button>
+                <button class="el-button el-button--primary" onclick="simulateSaveQuestion(this)"><i class="fas fa-save mr-[4px]"></i> 保存题目</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Batch Import Modal (Hidden by default) -->
+<div id="importModal" class="fixed inset-0 bg-black bg-opacity-50 z-[2000] flex items-center justify-center hidden">
+    <div class="bg-white rounded w-[600px] flex flex-col shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+        <!-- Header -->
+        <div class="flex justify-between items-center px-[20px] pt-[20px] pb-[10px]">
+            <h3 class="text-[18px] text-[#303133] m-0 font-normal">批量导入题库</h3>
+            <button title="关闭" aria-label="关闭" class="text-[#909399] hover:text-[#1890ff] cursor-pointer bg-transparent border-none outline-none" onclick="document.getElementById('importModal').classList.add('hidden')">
+                <i class="fas fa-times text-[16px]"></i>
+            </button>
+        </div>
+        <!-- Body -->
+        <div class="p-[20px] text-[14px] text-[#606266]">
+            <!-- Notice -->
+            <div class="bg-[#e8f3ff] border border-[#d1e9ff] p-[10px] rounded mb-[20px] text-[#1890ff] text-[13px] flex items-start">
+                <i class="fas fa-info-circle mt-[3px] mr-[8px]"></i>
+                <div>
+                    <p class="m-0 mb-[4px] font-bold">操作说明：</p>
+                    <ol class="m-0 pl-[16px] list-decimal text-[#606266]">
+                        <li class="mb-[2px]">请先 <a href="#" class="text-[#1890ff] hover:underline">下载题目导入模板.xlsx</a>，按照格式要求填写题目数据。</li>
+                        <li class="mb-[2px]">包含必填项：题目内容、选项、正确答案、所属章节ID。难度等为选填。</li>
+                        <li>每次最多导入 1000 条题目，文件大小不超过 5MB。</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Form -->
+            <form class="space-y-[20px]">
+                <!-- Target Subject -->
+                        <div class="flex items-center">
+                            <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold relative after:content-['*'] after:text-[#f56c6c] after:absolute after:-left-[10px] after:top-[2px]">目标科目</label>
+                            <select aria-label="大类科目" class="el-input__inner w-[200px] mr-[10px]">
+                                <option value="">请选择所属大类...</option>
+                                <option value="1" selected>香港保险中介人考试</option>
+                            </select>
+                            <select aria-label="子科目" class="el-input__inner w-[200px]">
+                                <option value="">请选择科目...</option>
+                                <option value="1">保单原理及实务 (卷一)</option>
+                                <option value="2">一般保险 (卷二)</option>
+                                <option value="3">长期保险 (卷三)</option>
+                            </select>
+                        </div>
+                
+                <!-- Conflict Handle -->
+                <div class="flex items-center">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold">冲突处理</label>
+                    <div class="flex items-center space-x-[20px]">
+                        <label class="flex items-center cursor-pointer hover:text-[#1890ff]">
+                            <input type="radio" name="conflict" class="mr-[4px]" value="skip" checked> 跳过已存在
+                        </label>
+                        <label class="flex items-center cursor-pointer hover:text-[#1890ff]">
+                            <input type="radio" name="conflict" class="mr-[4px]" value="update"> 覆盖更新
+                        </label>
+                    </div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="flex items-start">
+                    <label class="w-[80px] text-right mr-[12px] text-[#606266] font-bold mt-[10px] relative after:content-['*'] after:text-[#f56c6c] after:absolute after:-left-[10px] after:top-[2px]">数据文件</label>
+                    <div class="flex-1">
+                        <label for="fileUpload" class="flex flex-col items-center justify-center border border-dashed border-[#dcdfe6] rounded bg-white hover:border-[#1890ff] cursor-pointer transition-colors py-[30px]" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt text-[48px] text-[#c0c4cc] mb-[15px]"></i>
+                            <div class="text-[14px] text-[#606266]">将文件拖到此处，或 <span class="text-[#1890ff]">点击上传</span></div>
+                            <div class="text-[12px] text-[#909399] mt-[8px]">支持 .xls, .xlsx 格式文件</div>
+                            <input type="file" id="fileUpload" class="hidden" accept=".xls,.xlsx" onchange="handleFileSelect(event)">
+                        </label>
+                        <!-- File list preview -->
+                        <div id="filePreview" class="hidden mt-[10px] flex items-center justify-between p-[8px] border border-[#ebeef5] rounded bg-[#f4f4f5]">
+                            <div class="flex items-center text-[#606266]">
+                                <i class="fas fa-file-excel text-[#67c23a] mr-[8px] text-[16px]"></i>
+                                <span id="fileName" class="text-[13px] font-medium">题目数据_v1.xlsx</span>
+                            </div>
+                            <i class="fas fa-times text-[#909399] hover:text-[#f56c6c] cursor-pointer" onclick="removeFile()"></i>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div id="importResultMsg" class="hidden mt-[12px] text-[13px] rounded border px-[10px] py-[8px]"></div>
+        </div>
+        <!-- Footer -->
+        <div class="px-[20px] py-[15px] text-right border-t border-[#f2f6fc]">
+            <button type="button" class="el-button mr-[10px]" onclick="document.getElementById('importModal').classList.add('hidden')">取消</button>
+            <button type="button" class="el-button el-button--primary" onclick="simulateUpload(this)"><i class="fas fa-check mr-[4px]"></i> 确认导入</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 动态选项管理
+    let currentOptions = ['A', 'B', 'C', 'D'];
+    
+    function renderOptions() {
+        const container = document.getElementById('optionsContainer');
+        const selectedAnswer = document.querySelector('input[name="correctAnswer"]:checked')?.value || 'A';
+        
+        container.innerHTML = currentOptions.map((label, index) => `
+            <div class="flex items-center group">
+                <span class="mr-[10px] font-bold w-[20px] text-center text-[#606266]">${label}</span>
+                <textarea class="el-input__inner min-h-[40px] h-auto w-full py-[8px] leading-normal resize-y" placeholder="选项 ${label} 内容"></textarea>
+                <label class="ml-[15px] flex items-center cursor-pointer hover:text-[#1890ff] whitespace-nowrap">
+                    <input type="radio" name="correctAnswer" value="${label}" class="mr-[5px]" ${label === selectedAnswer ? 'checked' : ''}> 
+                    <span class="text-[13px]">设置正确</span>
+                </label>
+                ${index >= 4 ? `
+                <button type="button" class="ml-[10px] text-[#f56c6c] hover:text-[#f78989] cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity" onclick="removeOptionItem(${index})">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+                ` : '<div class="w-[24px] ml-[10px]"></div>'}
+            </div>
+        `).join('');
+    }
+
+    function addOptionItem() {
+        const nextLabel = String.fromCharCode(65 + currentOptions.length); // A, B, C...
+        currentOptions.push(nextLabel);
+        renderOptions();
+    }
+
+    function removeOptionItem(index) {
+        if (index < 4) return; // 保证至少4个选项
+        currentOptions.splice(index, 1);
+        // 重新分配标签
+        currentOptions = currentOptions.map((_, i) => String.fromCharCode(65 + i));
+        renderOptions();
+    }
+
+    // 初始化渲染
+    document.addEventListener('DOMContentLoaded', () => {
+        renderOptions();
+    });
+
+    function openEditModal(hasReport) {
+        document.getElementById('addQuestionModal').classList.remove('hidden');
+        
+        const reportInfoArea = document.getElementById('reportInfoArea');
+        const resolveReportWrap = document.getElementById('resolveReportWrap');
+        const emptyResolveSpace = document.getElementById('emptyResolveSpace');
+
+        if (hasReport) {
+            reportInfoArea.classList.remove('hidden');
+            reportInfoArea.classList.add('flex');
+            resolveReportWrap.classList.remove('hidden');
+            emptyResolveSpace.classList.add('hidden');
+        } else {
+            reportInfoArea.classList.add('hidden');
+            reportInfoArea.classList.remove('flex');
+            resolveReportWrap.classList.add('hidden');
+            emptyResolveSpace.classList.remove('hidden');
+        }
+    }
+
+    // 简单的文件上传交互展示
+    function handleFileSelect(event) {
+        if(event.target.files.length > 0) {
+            const file = event.target.files[0];
+            document.getElementById('dropZone').classList.add('hidden');
+            document.getElementById('filePreview').classList.remove('hidden');
+            document.getElementById('fileName').textContent = file.name;
+        }
+    }
+    
+    function removeFile() {
+        document.getElementById('fileUpload').value = '';
+        document.getElementById('dropZone').classList.remove('hidden');
+        document.getElementById('filePreview').classList.add('hidden');
+    }
+
+    async function simulateSaveQuestion(btn) {
+        const optionNodes = document.querySelectorAll('#optionsContainer textarea');
+        const optionsData = Array.from(optionNodes).map((node, i) => {
+            return {
+                label: String.fromCharCode(65 + i),
+                content: node.value
+            };
+        }).filter(x => x.content);
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-[4px]"></i> 保存中...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.style.cursor = 'not-allowed';
+        try {
+            const categorySelects = document.querySelectorAll('#addQuestionModal .el-input__inner');
+            const courseId = categorySelects[0]?.value || 1;
+            const subjectId = categorySelects[1]?.value || 1;
+            const chapterId = categorySelects[2]?.value || 1;
+            const content = document.querySelector('#addQuestionModal textarea').value;
+            const answerNode = document.querySelector('input[name="correctAnswer"]:checked');
+            const answer = answerNode ? answerNode.value : '';
+            const analysis = document.querySelectorAll('#addQuestionModal textarea')[1]?.value || '';
+            const difficulty = document.querySelectorAll('#addQuestionModal .el-input__inner')[3]?.value || 1;
+            const isMustDo = document.querySelectorAll('#addQuestionModal [role="switch"]')[0]?.classList.contains('is-checked') ? 1 : 0;
+            const status = document.querySelectorAll('#addQuestionModal [role="switch"]')[1]?.classList.contains('is-checked') ? 1 : 0;
+            const payload = {
+                courseId: Number(courseId),
+                subjectId: Number(subjectId),
+                chapterId: Number(chapterId),
+                content,
+                optionsText: JSON.stringify(optionsData),
+                answer,
+                analysis,
+                difficulty: Number(difficulty),
+                status,
+                isMustDo
+            };
+            await iiqeApi.post('/system/question', payload);
+            alert('题目保存成功');
+            document.getElementById('addQuestionModal').classList.add('hidden');
+            await loadQuestions();
+        } catch (e) {
+            alert(e.message || '题目保存失败');
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+        }
+    }
+
+    function simulateUpload(btn) {
+        const fileInput = document.getElementById('fileUpload');
+        const resultBox = document.getElementById('importResultMsg');
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+            alert("请先选择要上传的Excel文件！");
+            return;
+        }
+
+        const selects = document.querySelectorAll('#importModal select.el-input__inner');
+        const courseId = Number(selects[0] ? selects[0].value : '');
+        const subjectId = Number(selects[1] ? selects[1].value : '');
+        const conflictRadio = document.querySelector('input[name="conflict"]:checked');
+        const conflictPolicy = conflictRadio ? conflictRadio.value : 'skip';
+
+        if (!Number.isFinite(courseId) || courseId <= 0) {
+            alert("请选择所属大类科目！");
+            return;
+        }
+        if (!Number.isFinite(subjectId) || subjectId <= 0) {
+            alert("请选择目标子科目！");
+            return;
+        }
+
+        const originalText = btn.innerHTML;
+        resultBox.className = 'hidden mt-[12px] text-[13px] rounded border px-[10px] py-[8px]';
+        resultBox.textContent = '';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-[4px]"></i> 导入中...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.style.cursor = 'not-allowed';
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('courseId', String(courseId));
+        formData.append('subjectId', String(subjectId));
+        formData.append('conflictPolicy', conflictPolicy);
+
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        const headers = {};
+        if (token) {
+            headers['Authorization'] = 'Bearer ' + token;
+        }
+
+        fetch('/system/question/importData', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include',
+            headers
+        })
+            .then(async (res) => {
+                const text = await res.text();
+                let data = {};
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (_) {
+                    data = {};
+                }
+                if (!res.ok) {
+                    throw new Error((data && data.msg) || text || `请求失败(${res.status})`);
+                }
+                return data;
+            })
+            .then((resp) => {
+                const code = Number(resp.code);
+                if (code !== 200) {
+                    throw new Error(resp.msg || '导入失败');
+                }
+                resultBox.className = 'mt-[12px] text-[13px] rounded border px-[10px] py-[8px] border-[#b7eb8f] bg-[#f6ffed] text-[#389e0d]';
+                resultBox.textContent = resp.data || resp.msg || '导入成功';
+                document.getElementById('importModal').classList.add('hidden');
+                removeFile();
+            })
+            .catch((err) => {
+                const msg = err.message || '导入失败，请稍后重试';
+                resultBox.className = 'mt-[12px] text-[13px] rounded border px-[10px] py-[8px] border-[#ffa39e] bg-[#fff1f0] text-[#cf1322]';
+                resultBox.textContent = msg;
+                alert(msg);
+            })
+            .finally(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            });
+    }
+    function collectQuestionQuery() {
+        return {
+            subjectId: document.getElementById('searchSubjectId').value || undefined,
+            difficulty: document.getElementById('searchDifficulty').value || undefined,
+            status: document.getElementById('searchStatus').value || undefined,
+            keyword: document.getElementById('searchKeyword').value || undefined
+        };
+    }
+    function renderQuestionRows(items) {
+        const body = document.getElementById('questionTableBody');
+        body.innerHTML = (items || []).map((row) => {
+            const ratio = Number(row.statsAttempts || 0) === 0 ? 0 : Math.round((Number(row.statsErrors || 0) * 100) / Number(row.statsAttempts || 1));
+            const statusText = Number(row.status) === 1 ? '正常' : '用户报错';
+            const diffText = ['简单', '普通', '困难', '地狱'][Number(row.difficulty || 1)] || '普通';
+            return `<tr>
+                <td class="pl-[10px]"><input aria-label="选择" type="checkbox" class="cursor-pointer"></td>
+                <td class="text-[#909399] text-[12px]">${row.id}</td>
+                <td><div class="line-clamp-2 text-[#303133]">${row.content || ''}</div></td>
+                <td><div class="font-medium text-[#409eff]">${row.subjectName || '-'}</div><div class="text-[12px] text-[#909399] mt-0.5">${row.chapterName || '-'}</div></td>
+                <td class="text-center"><span class="inline-block px-2 border rounded text-[12px]">${row.difficulty} (${diffText})</span></td>
+                <td class="text-center"><div class="text-[12px]">总作答: <span class="font-medium">${row.statsAttempts || 0}</span></div><div class="text-[12px] text-[#f56c6c]">错误率: ${ratio}%</div></td>
+                <td class="text-center"><span class="inline-block px-1.5 py-0.5 border rounded text-[11px]">${statusText}</span></td>
+                <td class="text-center">${Number(row.isMustDo) === 1 ? '<i class="fas fa-check-circle text-[#67c23a]"></i>' : '<i class="fas fa-times-circle text-[#c0c4cc]"></i>'}</td>
+                <td class="text-center space-x-2">
+                    <button aria-label="修改" class="el-button el-button--text" onclick="openEditModal(false)"><i class="fas fa-edit mr-1"></i>修改</button>
+                    <button aria-label="删除" class="el-button el-button--text text-danger" onclick="deleteQuestion(${row.id})"><i class="fas fa-trash-alt mr-1"></i>删除</button>
+                </td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="9" class="text-center py-6 text-[#909399]">暂无数据</td></tr>';
+    }
+    async function loadQuestions() {
+        try {
+            const data = await iiqeApi.get('/system/question/list', collectQuestionQuery());
+            renderQuestionRows(Array.isArray(data) ? data : []);
+        } catch (e) {
+            alert(e.message || '加载题目失败');
+        }
+    }
+    async function deleteQuestion(id) {
+        if (!confirm('确认删除该题目吗？')) return;
+        try {
+            await iiqeApi.del(`/system/question/${id}`);
+            await loadQuestions();
+        } catch (e) {
+            alert(e.message || '删除失败');
+        }
+    }
+    async function recalcDifficulty() {
+        try {
+            const msg = await iiqeApi.post('/system/question/recalculate-difficulty', {});
+            alert(msg || '重算完成');
+            await loadQuestions();
+        } catch (e) {
+            alert(e.message || '重算失败');
+        }
+    }
+    function resetQuestionSearch() {
+        document.getElementById('searchSubjectId').value = '';
+        document.getElementById('searchChapterId').value = '';
+        document.getElementById('searchDifficulty').value = '';
+        document.getElementById('searchStatus').value = '';
+        document.getElementById('searchKeyword').value = '';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btnSearchQuestion').addEventListener('click', loadQuestions);
+        document.getElementById('btnResetQuestion').addEventListener('click', () => { resetQuestionSearch(); loadQuestions(); });
+        document.getElementById('btnExportQuestion').addEventListener('click', () => iiqeApi.download('/system/question/export', collectQuestionQuery()));
+        document.getElementById('btnRecalcQuestion').addEventListener('click', recalcDifficulty);
+        loadQuestions();
+    });
+</script>
+
+</body>
+</html>

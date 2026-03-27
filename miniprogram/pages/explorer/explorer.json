@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "题库浏览",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50
+}

@@ -1,0 +1,194 @@
+package com.ruoyi.system.mapper;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Map;
+
+@Repository
+public class AdminMapper {
+    private final JdbcTemplate jdbcTemplate;
+
+    public AdminMapper(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public Map<String, Object> overview() {
+        Integer users = jdbcTemplate.queryForObject("select count(1) from sys_user", Integer.class);
+        Integer questions = jdbcTemplate.queryForObject("select count(1) from sys_question", Integer.class);
+        Integer newErrors = jdbcTemplate.queryForObject("select coalesce(sum(stats_errors),0) from sys_question", Integer.class);
+        Integer todayAnswers = jdbcTemplate.queryForObject("select coalesce(sum(stats_attempts),0) from sys_question", Integer.class);
+        return Map.of(
+                "totalUsers", users == null ? 0 : users,
+                "todayAnswers", todayAnswers == null ? 0 : todayAnswers,
+                "newHighErrorQuestions", newErrors == null ? 0 : newErrors,
+                "questionCount", questions == null ? 0 : questions
+        );
+    }
+
+    public List<Map<String, Object>> listCourses(String keyword) {
+        String sql = "select id, name, code, status, created_at as createdAt from sys_course where (? is null or name like concat('%', ?, '%')) order by id desc";
+        return jdbcTemplate.queryForList(sql, keyword, keyword);
+    }
+
+    public int insertCourse(String name, String code, Integer status) {
+        return jdbcTemplate.update("insert into sys_course(name, code, status) values(?,?,?)", name, code, status);
+    }
+
+    public int updateCourse(Long id, String name, String code, Integer status) {
+        return jdbcTemplate.update("update sys_course set name=?, code=?, status=? where id=?", name, code, status, id);
+    }
+
+    public int deleteCourse(Long id) {
+        return jdbcTemplate.update("delete from sys_course where id=?", id);
+    }
+
+    public List<Map<String, Object>> listSubjects(Long courseId) {
+        String sql = "select id, course_id as courseId, code, name, cover_url as coverUrl, tags, total_questions as totalQuestions, status from sys_subject where (? is null or course_id=?) order by id desc";
+        return jdbcTemplate.queryForList(sql, courseId, courseId);
+    }
+
+    public int insertSubject(Long courseId, String code, String name, String coverUrl, String tags, Integer totalQuestions, Integer status) {
+        return jdbcTemplate.update("insert into sys_subject(course_id, code, name, cover_url, tags, total_questions, status) values(?,?,?,?,?,?,?)",
+                courseId, code, name, coverUrl, tags, totalQuestions, status);
+    }
+
+    public int updateSubject(Long id, Long courseId, String code, String name, String coverUrl, String tags, Integer totalQuestions, Integer status) {
+        return jdbcTemplate.update("update sys_subject set course_id=?, code=?, name=?, cover_url=?, tags=?, total_questions=?, status=? where id=?",
+                courseId, code, name, coverUrl, tags, totalQuestions, status, id);
+    }
+
+    public int deleteSubject(Long id) {
+        return jdbcTemplate.update("delete from sys_subject where id=?", id);
+    }
+
+    public List<Map<String, Object>> listChapters(Long courseId, Long subjectId) {
+        String sql = "select id, course_id as courseId, subject_id as subjectId, name, question_count as questionCount, exam_planned_count as examPlannedCount, weight from sys_chapter where (? is null or course_id=?) and (? is null or subject_id=?) order by id asc";
+        return jdbcTemplate.queryForList(sql, courseId, courseId, subjectId, subjectId);
+    }
+
+    public int insertChapter(Long courseId, Long subjectId, String name, Integer questionCount, Integer examPlannedCount, Double weight) {
+        return jdbcTemplate.update("insert into sys_chapter(course_id, subject_id, name, question_count, exam_planned_count, weight) values(?,?,?,?,?,?)",
+                courseId, subjectId, name, questionCount, examPlannedCount, weight);
+    }
+
+    public int updateChapter(Long id, String name, Integer questionCount, Integer examPlannedCount, Double weight) {
+        return jdbcTemplate.update("update sys_chapter set name=?, question_count=?, exam_planned_count=?, weight=? where id=?",
+                name, questionCount, examPlannedCount, weight, id);
+    }
+
+    public int deleteChapter(Long id) {
+        return jdbcTemplate.update("delete from sys_chapter where id=?", id);
+    }
+
+    public List<Map<String, Object>> listQuestions(Long subjectId, Integer difficulty, Integer status, String keyword) {
+        String sql = """
+                select q.id, q.course_id as courseId, q.subject_id as subjectId, q.chapter_id as chapterId, q.content, q.options_text as optionsText,
+                q.answer, q.analysis, q.difficulty, q.stats_attempts as statsAttempts, q.stats_errors as statsErrors, q.status, q.is_must_do as isMustDo,
+                s.name as subjectName, c.name as chapterName
+                from sys_question q
+                left join sys_subject s on s.id=q.subject_id
+                left join sys_chapter c on c.id=q.chapter_id
+                where (? is null or q.subject_id=?)
+                  and (? is null or q.difficulty=?)
+                  and (? is null or q.status=?)
+                  and (? is null or q.content like concat('%', ?, '%'))
+                order by q.id desc
+                """;
+        return jdbcTemplate.queryForList(sql, subjectId, subjectId, difficulty, difficulty, status, status, keyword, keyword);
+    }
+
+    public int insertQuestion(Long courseId, Long subjectId, Long chapterId, String content, String optionsText, String answer, String analysis, Integer difficulty, Integer status, Integer isMustDo) {
+        return jdbcTemplate.update("insert into sys_question(course_id, subject_id, chapter_id, content, options_text, answer, analysis, difficulty, status, is_must_do) values(?,?,?,?,?,?,?,?,?,?)",
+                courseId, subjectId, chapterId, content, optionsText, answer, analysis, difficulty, status, isMustDo);
+    }
+
+    public int updateQuestion(Long id, Long courseId, Long subjectId, Long chapterId, String content, String optionsText, String answer, String analysis, Integer difficulty, Integer status, Integer isMustDo) {
+        return jdbcTemplate.update("update sys_question set course_id=?, subject_id=?, chapter_id=?, content=?, options_text=?, answer=?, analysis=?, difficulty=?, status=?, is_must_do=? where id=?",
+                courseId, subjectId, chapterId, content, optionsText, answer, analysis, difficulty, status, isMustDo, id);
+    }
+
+    public int deleteQuestion(Long id) {
+        return jdbcTemplate.update("delete from sys_question where id=?", id);
+    }
+
+    public List<Map<String, Object>> findQuestionByUnique(Long subjectId, Long chapterId, String content) {
+        return jdbcTemplate.queryForList("select id from sys_question where subject_id=? and chapter_id=? and content=?", subjectId, chapterId, content);
+    }
+
+    public int increaseQuestionStats(Long id, int attempts, int errors) {
+        return jdbcTemplate.update("update sys_question set stats_attempts=stats_attempts+?, stats_errors=stats_errors+? where id=?", attempts, errors, id);
+    }
+
+    public List<Map<String, Object>> listRegisterUsers(String keyword, String memberType) {
+        String sql = "select id, nickname, openid, phone, member_type as memberType, member_expire_at as memberExpireAt, trial_count as trialCount, daily_limit as dailyLimit, created_at as createdAt from sys_user where (? is null or nickname like concat('%', ?, '%')) and (? is null or member_type=?) order by id desc";
+        return jdbcTemplate.queryForList(sql, keyword, keyword, memberType, memberType);
+    }
+
+    public int renewUser(Long id, String expireAt) {
+        return jdbcTemplate.update("update sys_user set member_expire_at=? where id=?", expireAt, id);
+    }
+
+    public int deleteUser(Long id) {
+        jdbcTemplate.update("delete from sys_user_learning where user_id=?", id);
+        return jdbcTemplate.update("delete from sys_user where id=?", id);
+    }
+
+    public List<Map<String, Object>> listLearningUsers(Long subjectId, String status) {
+        String sql = """
+                select u.id as userId, u.nickname, u.openid, l.subject_id as subjectId, s.name as subjectName, l.exam_date as examDate,
+                l.progress_rate as progressRate, l.predicted_score as predictedScore, l.predicted_status as predictedStatus, l.best_mock_score as bestMockScore
+                from sys_user_learning l
+                join sys_user u on u.id=l.user_id
+                left join sys_subject s on s.id=l.subject_id
+                where (? is null or l.subject_id=?)
+                  and (? is null or l.predicted_status=?)
+                order by l.id desc
+                """;
+        return jdbcTemplate.queryForList(sql, subjectId, subjectId, status, status);
+    }
+
+    public Map<String, Object> learningReport(Long userId) {
+        String sql = """
+                select u.id as userId, u.nickname, u.openid, l.exam_date as examDate, l.progress_rate as progressRate,
+                l.predicted_score as predictedScore, l.predicted_status as predictedStatus, l.best_mock_score as bestMockScore
+                from sys_user_learning l join sys_user u on u.id=l.user_id where u.id=? limit 1
+                """;
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, userId);
+        return rows.isEmpty() ? Map.of() : rows.get(0);
+    }
+
+    public int resetLearning(Long userId) {
+        return jdbcTemplate.update("update sys_user_learning set progress_rate=0, predicted_score=0, predicted_status='risk', best_mock_score=0 where user_id=?", userId);
+    }
+
+    public List<Map<String, Object>> listActivities(String type, String status) {
+        String sql = "select id, name, type, status, participants, start_time as startTime, end_time as endTime from sys_activity where (? is null or type=?) and (? is null or status=?) order by id desc";
+        return jdbcTemplate.queryForList(sql, type, type, status, status);
+    }
+
+    public int insertActivity(String name, String type, String status, String startTime, String endTime, String configText) {
+        return jdbcTemplate.update("insert into sys_activity(name, type, status, start_time, end_time, config_text) values(?,?,?,?,?,?)",
+                name, type, status, startTime, endTime, configText);
+    }
+
+    public int updateActivity(Long id, String name, String type, String status, String startTime, String endTime, String configText) {
+        return jdbcTemplate.update("update sys_activity set name=?, type=?, status=?, start_time=?, end_time=?, config_text=? where id=?",
+                name, type, status, startTime, endTime, configText, id);
+    }
+
+    public int increaseActivityParticipants(Long id, Integer delta) {
+        return jdbcTemplate.update("update sys_activity set participants=participants+? where id=?", delta, id);
+    }
+
+    public List<Map<String, Object>> activityLogs(Long activityId) {
+        String sql = "select id, activity_id as activityId, event_time as eventTime, promoter, target_user as targetUser, event_name as eventName, status, reward from sys_activity_log where (? is null or activity_id=?) order by id desc";
+        return jdbcTemplate.queryForList(sql, activityId, activityId);
+    }
+
+    public int addActivityLog(Long activityId, String eventTime, String promoter, String targetUser, String eventName, String status, String reward) {
+        return jdbcTemplate.update("insert into sys_activity_log(activity_id, event_time, promoter, target_user, event_name, status, reward) values(?,?,?,?,?,?,?)",
+                activityId, eventTime, promoter, targetUser, eventName, status, reward);
+    }
+}

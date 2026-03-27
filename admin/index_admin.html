@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - IIQE千题刷后台管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/ruoyi.css">
+    <script src="js/api.js"></script>
+</head>
+<body class="bg-[#f0f2f5] overflow-hidden text-[14px]">
+<div class="flex h-screen w-full">
+    
+    <!-- Sidebar -->
+    <script src="js/sidebar.js"></script>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f3f4f7]">
+        <!-- Header -->
+        <header class="h-[50px] bg-white shadow-[0_1px_4px_rgba(0,21,41,0.08)] flex justify-between px-4 z-10 shrink-0">
+            <div class="flex items-center">
+                <div class="cursor-pointer text-[#5a5e66] hover:bg-[#f9f9f9] p-2 text-[20px] rounded"><i class="fas fa-outdent"></i></div>
+                <div class="ml-4 text-[14px]">
+                    <span class="text-[#97a8be]">首页</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 pr-2">
+                <i class="fas fa-search text-[#5a5e66] cursor-pointer text-[18px] hover:text-[#1890ff] transition-colors"></i>
+                <i class="far fa-bell text-[#5a5e66] cursor-pointer text-[18px] hover:text-[#1890ff] transition-colors"></i>
+                <div class="flex items-center cursor-pointer ml-2">
+                    <img alt="Admin Avatar" src="https://ui-avatars.com/api/?name=Admin&background=1890ff&color=fff" class="w-[40px] h-[40px] rounded-[10px]">
+                    <i class="fas fa-caret-down text-[12px] ml-2 text-[#5a5e66]"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tags View -->
+        <div class="h-[34px] flex items-center bg-white border-b border-[#d8dce5] shadow-[0_1px_3px_0_rgba(0,0,0,0.12)] px-4 space-x-1 shrink-0 overflow-x-auto text-[12px]">
+            <a href="index_admin.html" class="inline-flex items-center px-3 py-1 bg-[#42b983] text-white border border-[#42b983] rounded-sm transition-colors">
+                <span class="w-2 h-2 rounded-full bg-white mr-2"></span> 首页
+            </a>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-[20px]">
+            
+            <!-- RuoYi Panel Box: 4 Core Data Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[20px] mb-[20px]">
+                <div class="bg-white rounded hover:shadow-lg transition-shadow cursor-pointer h-[108px] flex items-center justify-between p-4 group">
+                    <div class="w-[80px] h-[80px] rounded text-[#40c9c6] flex items-center justify-center text-[48px] group-hover:bg-[#40c9c6] group-hover:text-white transition-all rounded-[6px]">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[16px] text-[#8c8c8c] font-bold mb-2">总注册用户</div>
+                        <div id="metricTotalUsers" class="text-[20px] font-bold text-[#666]">-</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded hover:shadow-lg transition-shadow cursor-pointer h-[108px] flex items-center justify-between p-4 group">
+                    <div class="w-[80px] h-[80px] rounded text-[#36a3f7] flex items-center justify-center text-[48px] group-hover:bg-[#36a3f7] group-hover:text-white transition-all rounded-[6px]">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[16px] text-[#8c8c8c] font-bold mb-2">今日答题数</div>
+                        <div id="metricTodayAnswers" class="text-[20px] font-bold text-[#666]">-</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded hover:shadow-lg transition-shadow cursor-pointer h-[108px] flex items-center justify-between p-4 group">
+                    <div class="w-[80px] h-[80px] rounded text-[#f4516c] flex items-center justify-center text-[48px] group-hover:bg-[#f4516c] group-hover:text-white transition-all rounded-[6px]">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[16px] text-[#8c8c8c] font-bold mb-2">新增高错题</div>
+                        <div id="metricHighError" class="text-[20px] font-bold text-[#666]">-</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded hover:shadow-lg transition-shadow cursor-pointer h-[108px] flex items-center justify-between p-4 group">
+                    <div class="w-[80px] h-[80px] rounded text-[#34bfa3] flex items-center justify-center text-[48px] group-hover:bg-[#34bfa3] group-hover:text-white transition-all rounded-[6px]">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[16px] text-[#8c8c8c] font-bold mb-2">题库总数</div>
+                        <div id="metricQuestionCount" class="text-[20px] font-bold text-[#666]">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Sections -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
+                <!-- Section 1 -->
+                <div class="bg-white rounded shadow-sm border border-[#ebeef5]">
+                    <div class="px-[20px] py-[15px] border-b border-[#ebeef5] flex justify-between items-center">
+                        <span class="text-[16px] font-bold text-[#303133]">当前备考科目热度</span>
+                    </div>
+                    <div id="subjectHeatContainer" class="p-[20px] space-y-[20px]"></div>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="bg-white rounded shadow-sm border border-[#ebeef5]">
+                    <div class="px-[20px] py-[15px] border-b border-[#ebeef5] flex justify-between items-center">
+                        <span class="text-[16px] font-bold text-[#303133]">系统动态与排错警告</span>
+                    </div>
+                    <div class="p-[20px]">
+                        <ul id="alertList" class="space-y-[15px]"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+<script>
+    function colorByIndex(i) {
+        return ['#409eff', '#13ce66', '#e6a23c', '#f56c6c'][i % 4];
+    }
+    function renderHeat(items) {
+        const box = document.getElementById('subjectHeatContainer');
+        box.innerHTML = (items || []).map((it, i) => {
+            const total = Math.max(...items.map(x => Number(x.questionCount || 0)), 1);
+            const percent = Math.round((Number(it.questionCount || 0) * 100) / total);
+            const c = colorByIndex(i);
+            return `<div>
+                <div class="flex justify-between text-[14px] text-[#606266] mb-2">
+                    <span>${it.subjectName || '-'}</span><span>${percent}%</span>
+                </div>
+                <div class="w-full bg-[#ebeef5] rounded-full h-[15px] overflow-hidden">
+                    <div class="h-[15px] rounded-full" style="width:${percent}%;background:${c}"></div>
+                </div>
+            </div>`;
+        }).join('') || '<div class="text-[#909399]">暂无数据</div>';
+    }
+    function renderAlerts(items) {
+        const list = document.getElementById('alertList');
+        list.innerHTML = (items || []).map((it, i) => {
+            const c = colorByIndex(i);
+            return `<li class="flex items-start">
+                <span class="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full mr-3" style="background:${c}"></span>
+                <div><p class="text-[14px] text-[#303133]">${it.message || '-'}</p></div>
+            </li>`;
+        }).join('') || '<li class="text-[#909399]">暂无动态</li>';
+    }
+    async function loadDashboard() {
+        try {
+            const overview = await iiqeApi.get('/system/dashboard/overview');
+            document.getElementById('metricTotalUsers').textContent = overview.totalUsers ?? 0;
+            document.getElementById('metricTodayAnswers').textContent = overview.todayAnswers ?? 0;
+            document.getElementById('metricHighError').textContent = overview.newHighErrorQuestions ?? 0;
+            document.getElementById('metricQuestionCount').textContent = overview.questionCount ?? 0;
+            const heat = await iiqeApi.get('/system/dashboard/subject-heat');
+            const alerts = await iiqeApi.get('/system/dashboard/alerts');
+            renderHeat(Array.isArray(heat) ? heat : []);
+            renderAlerts(Array.isArray(alerts) ? alerts : []);
+        } catch (e) {
+            alert(e.message || '首页数据加载失败');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+</body>
+</html>

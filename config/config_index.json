@@ -1,0 +1,100 @@
+{
+    "banner": {
+        "imgUrl": "https://yuyukid.com/iiqe/images/banner.webp"
+    },
+    "notice": {
+        "text": "新功能上线：智能错题重排系统，助你考前提分！",
+        "modalTitle": "演示版公告",
+        "modalIntro": "欢迎使用 IIQE 千题刷！这是目前的演示版本。"
+    },
+    "activity": {
+        "desc": "audience: ALL-全体用户弹框显示，LOGGED_ONLY-仅限登录用户; active: 是否开启活动; popImgUrl: 活动弹框图片链接; btnText: 活动弹框按钮文案; link: 活动弹框按钮跳转链接",
+        "id": "act001",
+        "active": true,
+        "popImgUrl": "https://yuyukid.com/images/ad/invite_pop.jpg",
+        "btnText": "立即领取VIP",
+        "link": "/pages/invite/invite",
+        "audience": "LOGGED_ONLY"
+    },
+    "courses": [
+        { "id": "iiqe", "code": "iiqe", "name": "IIQE 考试" },
+        { "id": "mpf", "code": "mpf", "name": "MPF 考试" }
+    ],
+    "subjects": [
+        {
+            "id": "1",
+            "courseId": "iiqe",
+            "short_name": "卷一",
+            "code": "p1",
+            "coverImage": "https://yuyukid.com/iiqe/images/P1.webp",
+            "name": "保险原理及实务考试",
+            "tags": [
+                {
+                    "text": "必考",
+                    "class": "tag-red"
+                }
+            ],
+            "description": "卷一考试涵盖了风险及保险、法律原则、保险原则、保险公司的主要功能、香港保险业的结构、保险业的规管架构、职业道德及其他有关问题等内容。"
+        },
+        {
+            "id": "2",
+            "courseId": "iiqe",
+            "short_name": "卷三",
+            "code": "p3",
+            "coverImage": "https://yuyukid.com/iiqe/images/P3.webp",
+            "name": "长期保险考试",
+            "tags": [
+                {
+                    "text": "必考",
+                    "class": "tag-red"
+                }
+            ],
+            "description": "卷三考试涵盖了人寿保险的定义、原则、保费计算、各类保险产品、保险利益附约、保险程序等方面的详细信息。"
+        },
+        {
+            "id": "3",
+            "courseId": "iiqe",
+            "short_name": "卷二",
+            "code": "p2",
+            "coverImage": "https://yuyukid.com/iiqe/images/P2.webp",
+            "name": "一般保险考试",
+            "tags": [
+                {
+                    "text": "财产险",
+                    "class": "tag-blue"
+                }
+            ],
+            "description": "卷二考试涵盖了汽车保险、健康保险、组合保单、财产保险、工程保险、责任保险、水险等多个保险类别的内容。"
+        },
+        {
+            "id": "4",
+            "courseId": "mpf",
+            "short_name": "MPF",
+            "code": "p4",
+            "coverImage": "https://yuyukid.com/iiqe/images/P4.webp",
+            "name": "强积金中介人考试",
+            "tags": [
+                {
+                    "text": "强积金",
+                    "class": "tag-blue"
+                }
+            ],
+            "description": "强积金考试涵盖了强积金制度的主要特点、供款规定、权益归属与保存、费用及收费等内容。"
+        },
+        {
+            "id": "5",
+            "courseId": "iiqe",
+            "short_name": "卷五",
+            "code": "p5",
+            "coverImage": "https://yuyukid.com/iiqe/images/P5.webp",
+            "name": "投资相连保险考试",
+            "tags": [
+                {
+                    "text": "投连险",
+                    "class": "tag-blue"
+                }
+            ],
+            "description": "卷五考试涵盖了包括投资相连长期保单的定义、概念、投资基础知识、投资资产类型、投资相连保单的特点和收费种类等内容。"
+        }
+    ]
+}

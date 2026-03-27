@@ -1,0 +1,34 @@
+{
+  "headerTitle": "充值记录",
+  "summary": {
+    "label": "累计充值金额",
+    "amount": "358.90"
+  },
+  "records": [
+    {
+      "title": "高级会员 - 包年套餐",
+      "date": "2023-10-27 14:30:00",
+      "amount": "-299.00",
+      "statusText": "充值成功",
+      "statusClass": "status-success",
+      "iconStyle": "background: #fff7e6; color: #ff9f1a;"      
+    },
+    {
+      "title": "高级会员 - 包月套餐",
+      "date": "2023-09-25 09:15:30",
+      "amount": "-59.90",
+      "statusText": "充值成功",
+      "statusClass": "status-success",
+      "iconStyle": "background: #fff7e6; color: #ff9f1a;"
+    },
+    {
+      "title": "充值失败",
+      "date": "2023-09-25 09:10:15",
+      "amount": "0.00",
+      "statusText": "支付失败",
+      "statusClass": "status-fail",
+      "iconStyle": "background: #f0f0f0; color: #999;"
+    }
+  ],
+  "contactBtn": "联系客服解决问题"
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GoodsMapper">
+
+    <resultMap id="GoodsResult" type="com.ruoyi.system.domain.Goods">
+        <id property="id" column="id"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="goodsPrice" column="goods_price"/>
+        <result property="underlinePrice" column="underline_price"/>
+        <result property="remark" column="remark"/>
+        <result property="tag" column="tag"/>
+        <result property="days" column="days"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectActiveGoods" resultMap="GoodsResult">
+        SELECT id, goods_name, goods_price, underline_price, remark, tag, days, status, create_time
+        FROM sys_goods
+        WHERE status = 1
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectGoodsById" resultMap="GoodsResult">
+        SELECT id, goods_name, goods_price, underline_price, remark, tag, days, status, create_time
+        FROM sys_goods
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+</mapper>

@@ -1,0 +1,106 @@
+<!-- pages/index/index.wxml -->
+<!-- 自定义导航栏 -->
+<view class="custom-navbar" style="height: {{navBarHeight}}px; padding-top: {{statusBarHeight}}px;">
+  <view class="nav-content" style="height: 44px;">
+    <view class="nav-title">IIQE千题刷</view>
+  </view>
+</view>
+
+<view class="container" style="padding-top: {{navBarHeight}}px;">
+  
+
+  <view class="scroll-content" >
+    
+    <!-- Banner -->
+    <view class="banner-box">
+      <image class="banner-img" src="{{banner.imgUrl}}" mode="aspectFill"></image>
+      <view class="banner-gradient"></view>
+    </view>
+
+    <!-- Notice Card -->
+    <view class="notice-card" bindtap="showNotice" hover-class="active-hover">
+      <view class="notice-left">
+        <view class="tag-new">{{notice.tag || 'NEW'}}</view>
+        <view class="notice-text">{{notice.text}}</view>
+      </view>
+      <view class="notice-arrow">›</view>
+    </view>
+
+    <!-- Tabs -->
+    <view class="tabs-sticky" style="top: {{navBarHeight}}px;" wx:if="{{showTabs}}">
+      <scroll-view class="tabs-scroll" scroll-x enable-flex show-scrollbar="false" scroll-into-view="tab-{{activeTab}}" scroll-with-animation="true">
+        <block wx:for="{{companies}}" wx:key="id">
+          <view id="tab-{{item.id}}" class="tab-item {{activeTab === item.id ? 'active' : ''}}" bindtap="onTabTap" data-id="{{item.id}}">
+            {{item.name}}
+            <view class="tab-line" wx:if="{{activeTab === item.id}}"></view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+
+    <!-- Product List -->
+    <view class="product-list" wx:if="{{companies.length > 0}}">
+      <swiper 
+        class="product-swiper" 
+        current="{{swiperCurrent}}" 
+        bindchange="onSwiperChange"
+        style="height: {{swiperHeight}}px; transition: height 0.3s;"
+      >
+        <block wx:for="{{companies}}" wx:key="id" wx:for-index="idx" wx:for-item="company">
+          <swiper-item>
+             <view class="product-list-inner" id="product-list-{{idx}}">
+                <block wx:if="{{company.productList.length > 0}}">
+                  <view class="card" wx:for="{{company.productList}}" wx:key="id" bindtap="onProductTap" data-id="{{item.id}}" data-company-id="{{item.companyId}}" data-company="{{item.companyName}}" data-code="{{item.code}}" data-type="{{item.type}}" data-link="{{item.link}}" data-title="{{item.title}}" data-img-url="{{item.imgUrl}}">
+                    <view class="card-img">
+                      <image src="{{item.imgUrl}}" mode="aspectFill"></image>
+                      <view class="card-badge">{{item.companyName}}</view>
+                    </view>
+                    <view class="card-info">
+                      <view class="card-head">
+                        <text class="card-title">{{item.title}}</text>
+                        <view wx:for="{{item.tags}}" wx:key="text" wx:for-item="tag" class="tag {{tag.class}}">{{tag.text}}</view>
+                      </view>
+                      <view class="card-desc">{{item.desc}}</view>
+                      <view class="card-foot">
+                        <button class="btn-create" hover-class="active-hover">马上学习</button>
+                      </view>
+                    </view>
+                  </view>
+                </block>
+                <view class="empty-state" wx:else>暂无 {{company.name}} 数据</view>
+             </view>
+          </swiper-item>
+        </block>
+      </swiper>
+    </view>
+  </view>
+
+  <view style="height: 80px;"></view>
+
+  
+
+  <!-- Notice Modal -->
+  <view class="modal-mask {{noticeModalShow ? 'show' : ''}}" wx:if="{{noticeModalVisible}}" bindtap="hideNotice">
+    <view class="modal-box" catchtap="stopProgation">
+      <view class="modal-title">{{notice.modalTitle || '系统通知'}}</view>
+      <view class="modal-content">
+        <rich-text nodes="{{notice.modalHtml}}"></rich-text>
+      </view>
+      <button class="modal-btn" bindtap="hideNotice">我知道了</button>
+    </view>
+  </view>
+
+  <!-- Activity Popup Modal -->
+  <view class="modal-mask {{activityModalShow ? 'show' : ''}}" wx:if="{{activityModalVisible}}" bindtap="hideActivity">
+    <view class="activity-modal-box" catchtap="stopProgation">
+      <view class="activity-close" bindtap="hideActivity">×</view>
+      <image class="activity-img" src="{{activity.popImgUrl}}" mode="widthFix" bindtap="onActivityTap"></image>
+      <button class="activity-btn" bindtap="onActivityTap">{{activity.btnText || '立即查看'}}</button>
+      
+      <view class="activity-checkbox" catchtap="toggleDontShow">
+        <view class="checkbox-circle {{dontShowAgain ? 'checked' : ''}}"></view>
+        <text>不再显示</text>
+      </view>
+    </view>
+  </view>
+</view>

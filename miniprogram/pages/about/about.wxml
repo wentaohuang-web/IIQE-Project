@@ -1,0 +1,51 @@
+<view class="about-container">
+  <!-- 品牌区域 -->
+  <view class="brand-section">
+    <view class="logo-box">
+      <image id="appLogo" src="{{pageData.appInfo.logo}}" mode="aspectFill"></image>
+    </view>
+    <view class="app-name">{{pageData.appInfo.name}}</view>
+    <view class="app-version">{{pageData.appInfo.version}}</view>
+  </view>
+
+  <!-- 平台介绍 -->
+  <view class="info-card">
+    <view class="text-content">{{pageData.intro}}</view>
+  </view>
+
+  <!-- 免责声明 -->
+  <view class="info-card">
+    <view class="section-header danger">
+      <text>{{pageData.disclaimer.title}}</text>
+      <icon type="warn" size="16" color="#d63031"></icon>
+    </view>
+    <view class="text-content">{{pageData.disclaimer.content}}</view>
+    <view class="disclaimer-box">
+      <view class="disclaimer-title">{{pageData.disclaimer.warningTitle}}</view>
+      <rich-text class="disclaimer-text" nodes="{{pageData.disclaimer.warningText}}"></rich-text>
+    </view>
+  </view>
+
+  <!-- 联系我们 -->
+  <view class="info-card">
+    <view class="section-header">{{pageData.contact.title}}</view>
+    <view class="contact-list">
+      <view class="contact-item" wx:for="{{pageData.contact.list}}" wx:key="index">
+        <text class="contact-label">{{item.label}}</text>
+        <text class="contact-value">{{item.value}}</text>
+        <button class="btn-copy" wx:if="{{item.copyBtn}}" bindtap="onCopyTap" data-value="{{item.value}}">{{item.copyBtn}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部链接与版权 -->
+  <view class="footer-section">
+    <view class="footer-links">
+      <block wx:for="{{pageData.footer.links}}" wx:key="index">
+        <navigator url="{{item.url}}" class="footer-link">{{item.text}}</navigator>
+        <text class="links-divider" wx:if="{{index < pageData.footer.links.length - 1}}">|</text>
+      </block>
+    </view>
+    <view class="copyright">{{pageData.footer.copyright}}</view>
+  </view>
+</view>

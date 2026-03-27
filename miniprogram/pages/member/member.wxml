@@ -1,0 +1,89 @@
+<!-- miniprogram/pages/member/member.wxml -->
+<view class="app-container">
+    
+    <!-- 1. 顶部用户信息区 -->
+    <view class="user-header" bindtap="openAuthModal">
+        <!-- 设置按钮 -->
+        <view class="settings-btn" bindtap="goToSettings">
+             <image src="https://yuyukid.com/images/settings.png" style="width: 20px; height: 20px;" mode="aspectFit"></image>
+        </view>
+        <!-- 头像 -->
+        <view class="avatar">
+            <image id="userAvatar" src="{{userInfo.avatar || 'https://yuyukid.com/images/default-avatar.jpg'}}" mode="aspectFill"></image>
+        </view>
+        <!-- 昵称 -->
+        <view class="user-info">
+            <view class="user-name">{{userInfo.name}}</view>
+            <!-- <view class="user-id">{{userInfo.id}}</view> -->
+        </view>
+    </view>
+
+    <!-- 2. VIP 会员卡片 (点击跳转充值页) -->
+    <view class="vip-card-container" id="vipCardContainer" bindtap="goToRecharge">
+        <block wx:if="{{vipCard}}">
+            <view class="vip-card">
+                <!-- 顶部：会员标题与状态 -->
+                <view class="vip-top">
+                    <view class="vip-title">
+                        <image src="https://yuyukid.com/images/crown.png" style="width: 20px; height: 20px; margin-right: 6px;" mode="aspectFit"></image>
+                        <text>{{vipCard.title}}</text>
+                    </view>
+                    <view class="vip-status-badge">{{vipCard.status}}</view>
+                </view>
+                
+                <!-- 底部：有效期与续费按钮 -->
+                <view class="vip-bottom">
+                    <view class="vip-date">{{vipCard.expiry}}</view>
+                    <button class="btn-renew">{{vipCard.btnText}}</button>
+                </view>
+            </view>
+        </block>
+    </view>    
+
+    <!-- 3.5 邀请好友入口 -->
+    <view class="invite-entry-container" wx:if="{{inviteConfig && inviteConfig.show}}" bindtap="goToInvite">
+        <view class="invite-btn" style="background: {{inviteConfig.bgGradient}};">
+            <view class="invite-content">
+                <image wx:if="{{inviteConfig.icon}}" src="{{inviteConfig.icon}}" class="invite-icon" mode="aspectFit"></image>
+                <text class="invite-title">{{inviteConfig.title}}</text>
+            </view>
+            <view class="invite-arrow">Go ></view>
+        </view>
+    </view>
+
+    <!-- 4. 功能菜单列表 -->
+    <view class="menu-list" id="menuList">
+        <view class="menu-item" wx:for="{{menuList}}" wx:key="text" bindtap="handleMenuClick" data-item="{{item}}">
+            <view class="menu-icon">
+                <image src="{{item.icon}}" style="width: 20px; height: 20px;" mode="aspectFit"></image>
+            </view>
+            <text class="menu-text">{{item.text}}</text>
+            <image class="menu-arrow" wx:if="{{item.arrow}}" src="{{images.arrowRight}}" style="width: 12px; height: 12px;" mode="aspectFit"></image>
+        </view>
+    </view>
+
+    <!-- 5. 底部操作区 (退出登录) -->
+    <view class="logout-area">
+        <button class="btn-logout" id="btnLogout" bindtap="handleLogout">{{logoutText}}</button>
+    </view>
+
+</view>
+
+<!-- 6. 全局弹窗组件 -->
+
+<!-- 登录/手机号授权弹窗 -->
+<login-modal
+  showModal="{{showLoginModal}}" 
+  modalConfig="{{modalConfig}}"
+  bind:loginSuccess="onLoginSuccess"
+  bind:loginCancel="onLoginCancel"
+  bind:modalClose="onLoginModalClose"
+></login-modal>
+
+<!-- 用户信息完善/注册弹窗 -->
+<register-modal
+  showModal="{{showAuthModal}}" 
+  modalConfig="{{modalConfig}}"
+  bind:modalAuthClose="onAuthModalClose"
+></register-modal>
+

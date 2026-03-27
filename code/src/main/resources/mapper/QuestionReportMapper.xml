@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.QuestionReportMapper">
+
+    <resultMap id="ReportResult" type="com.ruoyi.system.domain.QuestionReport">
+        <id property="id" column="id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="type" column="type"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="resolveRemark" column="resolve_remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="resolveTime" column="resolve_time"/>
+        <result property="nickname" column="nickname"/>
+        <result property="questionContent" column="question_content"/>
+    </resultMap>
+
+    <insert id="insertReport" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_question_report(question_id, user_id, type, content, status)
+        VALUES(#{questionId}, #{userId}, #{type}, #{content}, 'pending')
+    </insert>
+
+    <select id="selectReportList" resultMap="ReportResult">
+        SELECT r.*, u.nickname, q.content AS question_content
+        FROM sys_question_report r
+        LEFT JOIN sys_user u ON u.id = r.user_id
+        LEFT JOIN sys_question q ON q.id = r.question_id
+        <where>
+            <if test="status != null and status != ''">AND r.status = #{status}</if>
+            <if test="questionId != null">AND r.question_id = #{questionId}</if>
+        </where>
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="selectUserReportList" resultMap="ReportResult">
+        SELECT r.*, u.nickname, q.content AS question_content
+        FROM sys_question_report r
+        LEFT JOIN sys_user u ON u.id = r.user_id
+        LEFT JOIN sys_question q ON q.id = r.question_id
+        WHERE r.user_id = #{userId}
+        <if test="type != null and type != ''">AND r.type = #{type}</if>
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="selectById" resultMap="ReportResult">
+        SELECT * FROM sys_question_report WHERE id = #{id}
+    </select>
+
+    <update id="updateReportStatus">
+        UPDATE sys_question_report
+        SET status = #{status}, resolve_remark = #{resolveRemark}, resolve_time = current_timestamp
+        WHERE id = #{id}
+    </update>
+
+    <!-- B-P1-8: 查询某题累计举报数量 -->
+    <select id="countByQuestionId" resultType="int">
+        SELECT COUNT(1) FROM sys_question_report WHERE question_id = #{questionId}
+    </select>
+
+</mapper>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "全真模考",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "upgrade-modal": "/components/upgradeModal/upgradeModal"
+  }
+}

@@ -1,0 +1,297 @@
+.container {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  padding-bottom: 40rpx;
+}
+
+/* Tabs 样式 */
+.nav-tabs {
+  display: flex;
+  background: #fff;
+  padding: 0 30rpx;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+
+.nav-tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 30rpx 0;
+  font-size: 30rpx;
+  color: #666;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.nav-tab-item.active {
+  color: #ff9f1a;
+  font-weight: bold;
+}
+
+.nav-tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 30%;
+  right: 30%;
+  height: 6rpx;
+  background: #ff9f1a;
+  border-radius: 6rpx;
+}
+
+.tab-content {
+  padding: 30rpx;
+}
+
+/* FAQ 列表 */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.faq-item {
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.03);
+}
+
+.faq-question {
+  padding: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold; /* 将 500 改为 bold */
+}
+
+.faq-arrow {
+  width: 24rpx;
+  height: 24rpx;
+  transition: transform 0.3s;
+}
+
+.faq-item.open .faq-arrow {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  padding: 0 30rpx 30rpx;
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  border-top: 1rpx solid #f5f5f5;
+  padding-top: 20rpx;
+}
+
+/* 反馈表单 */
+.feedback-card {
+  background: #fff;
+  padding: 40rpx;
+  border-radius: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.feedback-textarea {
+  width: 100%;
+  height: 240rpx;
+  background: #f9f9fb;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  font-size: 28rpx;
+}
+
+.upload-box {
+  width: 100%;
+  height: 200rpx;
+  background: #f9f9fb;
+  border: 2rpx dashed #ddd;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 24rpx;
+  gap: 10rpx;
+}
+
+.contact-input {
+  width: 100%;
+  height: 100rpx;
+  background: #f9f9fb;
+  border-radius: 20rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  margin-top: 40rpx;
+  font-size: 28rpx;
+}
+
+.btn-submit-fb {
+  margin-top: 60rpx;
+  background: #ff9f1a;
+  color: #fff;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  padding: 20rpx 0;
+  width: 100% !important;
+  box-shadow: 0 10rpx 20rpx rgba(255, 159, 26, 0.2);
+}
+
+/* 反馈记录 */
+.reply-card {
+  background: #fff;
+  padding: 30rpx;
+  border-radius: 24rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.03);
+}
+
+.reply-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.reply-header .date {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.reply-status {
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.reply-status.status-success { background: #e6f7ff; color: #1890ff; }
+.reply-status.status-pending { background: #fff7e6; color: #fa8c16; }
+
+.user-content {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.5;
+}
+
+.admin-reply-box {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  background: #fffaf0;
+  border-radius: 16rpx;
+  border: 1rpx solid #ffeeba;
+}
+
+.admin-title {
+  font-size: 26rpx;
+  color: #ff9f1a;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+  display: flex;
+  align-items: center;
+}
+
+.admin-text {
+  font-size: 26rpx;
+  color: #8a6d3b;
+  line-height: 1.6;
+}
+
+.info-text {
+  font-size: 24rpx;
+  color: #ccc;
+  margin-top: 20rpx;
+  font-style: italic;
+}
+
+/* 上传图片区域样式 */
+.upload-area {
+  margin: 20rpx 0;
+}
+
+.uploaded-images-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.uploaded-image-item {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.uploaded-image {
+  width: 100%;
+  height: 100%;
+}
+
+.delete-image-btn {
+  position: absolute;
+  top: 2rpx;
+  right: 2rpx;
+  width: 32rpx;
+  height: 32rpx;
+  background-color: #ff4444;
+  color: white;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 32rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+  z-index: 10;
+}
+
+.upload-box {
+  width: 160rpx;
+  height: 160rpx;
+  border: 1px dashed #cccccc;
+  border-radius: 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+}
+
+.upload-tips {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 反馈记录图片样式 */
+.record-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin: 10rpx 0;
+}
+
+.record-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 4rpx;
+}
+
+/* 空记录提示 */
+.empty-record {
+  text-align: center;
+  padding: 100rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}

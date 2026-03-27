@@ -1,0 +1,54 @@
+{
+  "usingComponents": {
+    "login-modal": "/components/loginModal/loginModal",
+    "upgrade-modal": "/components/upgradeModal/upgradeModal",
+    "register-modal": "/components/register-modal/register-modal"
+  },
+  "pages": [
+    "pages/index/index",
+    "pages/course/course",
+    "pages/study/study",
+    "pages/exam/exam",
+    "pages/mistakes/mistakes",
+    "pages/favorites/favorites",
+    "pages/explorer/explorer",
+    "pages/member/member",
+    "pages/report/report",
+    "pages/recharge_record/recharge_record",
+    "pages/about/about",
+    "pages/feedback/feedback",
+    "pages/recharge/recharge",
+    "pages/clause/clause",
+    "pages/settings/settings",
+    "pages/promotion/promotion",
+    "pages/invite/invite"
+  ],
+  "tabBar": {
+    "color": "#bfbfbf",
+    "selectedColor": "#bfa583",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home.png"
+      },
+      {
+        "pagePath": "pages/member/member",
+        "text": "我的",
+        "iconPath": "images/user.png",
+        "selectedIconPath": "images/user.png"
+      }
+    ]
+  },
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "IIQE千题刷",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

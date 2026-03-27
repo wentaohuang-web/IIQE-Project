@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.QuestionMapper">
+
+    <resultMap id="QuestionResult" type="com.ruoyi.system.domain.Question">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="subjectId" column="subject_id"/>
+        <result property="chapterId" column="chapter_id"/>
+        <result property="content" column="content"/>
+        <result property="options" column="options"/>
+        <result property="answer" column="answer"/>
+        <result property="analysis" column="analysis"/>
+        <result property="reference" column="reference"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="minDurationMs" column="min_duration_ms"/>
+        <result property="statsAttempts" column="stats_attempts"/>
+        <result property="statsErrors" column="stats_errors"/>
+        <result property="isMustDo" column="is_must_do"/>
+        <result property="status" column="status"/>
+        <result property="difficultyVersion" column="difficulty_version"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 带关联的查询结果 -->
+    <resultMap id="QuestionListResult" type="com.ruoyi.system.domain.Question" extends="QuestionResult">
+        <result property="subjectName" column="subject_name"/>
+        <result property="chapterName" column="chapter_name"/>
+    </resultMap>
+
+    <select id="selectQuestionList" resultMap="QuestionListResult">
+        SELECT q.id, q.course_id, q.subject_id, q.chapter_id, q.content, q.options,
+               q.answer, q.analysis, q.reference, q.difficulty, q.min_duration_ms,
+               q.stats_attempts, q.stats_errors, q.status, q.is_must_do, q.difficulty_version,
+               s.name AS subject_name, c.name AS chapter_name
+        FROM sys_question q
+        LEFT JOIN sys_subject s ON s.id = q.subject_id
+        LEFT JOIN sys_chapter c ON c.id = q.chapter_id
+        <where>
+            <if test="subjectId != null">AND q.subject_id = #{subjectId}</if>
+            <if test="difficulty != null">AND q.difficulty = #{difficulty}</if>
+            <if test="status != null">AND q.status = #{status}</if>
+            <if test="keyword != null and keyword != ''">AND q.content LIKE concat('%', #{keyword}, '%')</if>
+        </where>
+        ORDER BY q.id DESC
+    </select>
+
+    <select id="selectQuestionById" resultMap="QuestionResult">
+        SELECT id, course_id, subject_id, chapter_id, content, options, answer, analysis,
+               reference, difficulty, min_duration_ms, stats_attempts, stats_errors,
+               status, is_must_do, difficulty_version
+        FROM sys_question WHERE id = #{id}
+    </select>
+
+    <select id="findBySubjectAndChapterAndContent" resultMap="QuestionResult">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND chapter_id = #{chapterId} AND content = #{content}
+    </select>
+
+    <insert id="insertQuestion" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_question(course_id, subject_id, chapter_id, content, options, answer,
+                                 analysis, reference, difficulty, min_duration_ms, status, is_must_do, difficulty_version)
+        VALUES(#{courseId}, #{subjectId}, #{chapterId}, #{content}, #{options}, #{answer},
+               #{analysis}, #{reference}, #{difficulty}, #{minDurationMs}, #{status}, #{isMustDo}, #{difficultyVersion})
+    </insert>
+
+    <update id="updateQuestion">
+        UPDATE sys_question
+        SET course_id = #{courseId}, subject_id = #{subjectId}, chapter_id = #{chapterId},
+            content = #{content}, options = #{options}, answer = #{answer},
+            analysis = #{analysis}, reference = #{reference}, difficulty = #{difficulty},
+            min_duration_ms = #{minDurationMs}, status = #{status}, is_must_do = #{isMustDo}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteQuestionById">
+        DELETE FROM sys_question WHERE id = #{id}
+    </delete>
+
+    <update id="updateDifficulty">
+        UPDATE sys_question SET difficulty = #{difficulty} WHERE id = #{id}
+    </update>
+
+    <update id="increaseStats">
+        UPDATE sys_question
+        SET stats_attempts = stats_attempts + #{attempts}, stats_errors = stats_errors + #{errors}
+        WHERE id = #{id}
+    </update>
+
+    <!-- ======== C端批量抽题 ======== -->
+
+    <!-- 按章节+高错率抽题 (避坑指南) -->
+    <select id="findHighErrorByChapter" resultType="java.lang.Long">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND chapter_id = #{chapterId}
+          AND status = 1 AND stats_attempts >= 10
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND id NOT IN <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+        ORDER BY (CAST(stats_errors AS DOUBLE) / stats_attempts) DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 按章节抽最新录入题 -->
+    <select id="findNewByChapter" resultType="java.lang.Long">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND chapter_id = #{chapterId} AND status = 1
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND id NOT IN <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 按章节随机补齐(冷启动兜底) -->
+    <select id="findRandomByChapter" resultType="java.lang.Long">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND chapter_id = #{chapterId} AND status = 1
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND id NOT IN <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+        ORDER BY RAND()
+        LIMIT #{limit}
+    </select>
+
+    <!-- P0+P1: 按章节 + 难度范围 + Scope限定 随机抽题 (design.md §2.5 三三制 + §2.2 Scope) -->
+    <select id="findRandomByChapterInScope" resultType="java.lang.Long">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND chapter_id = #{chapterId} AND status = 1
+          AND difficulty &gt;= #{diffMin} AND difficulty &lt;= #{diffMax}
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND id NOT IN <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+        <if test="scopeIds != null and scopeIds.size() > 0">
+          AND id IN <foreach collection="scopeIds" item="sid" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        ORDER BY RAND()
+        LIMIT #{limit}
+    </select>
+
+    <!-- 批量更新难度 -->
+    <update id="batchUpdateDifficulty">
+        UPDATE sys_question SET difficulty = #{difficulty}
+        WHERE id IN <foreach collection="ids" item="qid" open="(" separator="," close=")">#{qid}</foreach>
+    </update>
+
+    <!-- B-P1-9: 轻量级难度重算查询，不加载 CLOB 字段 -->
+    <select id="selectQuestionStatsOnly" resultMap="QuestionResult">
+        SELECT id, stats_attempts, stats_errors FROM sys_question WHERE status = 1
+    </select>
+
+    <!-- 批量查询题目详情 -->
+    <select id="selectQuestionsByIds" resultMap="QuestionListResult">
+        SELECT q.id, q.course_id, q.subject_id, q.chapter_id, q.content, q.options,
+               q.answer, q.analysis, q.reference, q.difficulty, q.min_duration_ms,
+               q.stats_attempts, q.stats_errors, q.status, q.is_must_do, q.difficulty_version,
+               s.name AS subject_name, c.name AS chapter_name
+        FROM sys_question q
+        LEFT JOIN sys_subject s ON s.id = q.subject_id
+        LEFT JOIN sys_chapter c ON c.id = q.chapter_id
+        WHERE q.id IN <foreach collection="ids" item="qid" open="(" separator="," close=")">#{qid}</foreach>
+    </select>
+
+    <!-- 必做题(押题)ID -->
+    <select id="findMustDoIds" resultType="java.lang.Long">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND is_must_do = 1 AND status = 1
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND id NOT IN <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+    </select>
+
+    <!-- 模考随机抽题 -->
+    <select id="findRandomForMock" resultType="java.lang.Long">
+        SELECT id FROM sys_question
+        WHERE subject_id = #{subjectId} AND chapter_id = #{chapterId} AND status = 1
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND id NOT IN <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+        ORDER BY RAND()
+        LIMIT #{limit}
+    </select>
+
+    <!-- 仪表盘: 高错题数量 -->
+    <select id="countHighErrorQuestions" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM sys_question
+        WHERE status = 1 AND stats_attempts >= #{minAttempts}
+          AND (CAST(stats_errors AS DOUBLE) / stats_attempts) >= #{minErrorRate}
+    </select>
+
+    <!-- 仪表盘: 今日答题量 -->
+    <select id="countTodayAnswers" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM sys_user_record
+        WHERE CAST(create_time AS DATE) = CURRENT_DATE
+    </select>
+
+    <!-- ======== C端题库浏览器 (design.md §2.7) ======== -->
+
+    <!-- 按条件筛选题目 (支持 mastered/learning/new 通过 questionIds 前置过滤) -->
+    <select id="selectExplorerList" resultMap="QuestionListResult">
+        SELECT q.id, q.course_id, q.subject_id, q.chapter_id, q.content, q.options,
+               q.answer, q.analysis, q.reference, q.difficulty, q.min_duration_ms,
+               q.stats_attempts, q.stats_errors, q.status, q.is_must_do, q.difficulty_version,
+               s.name AS subject_name, c.name AS chapter_name
+        FROM sys_question q
+        LEFT JOIN sys_subject s ON s.id = q.subject_id
+        LEFT JOIN sys_chapter c ON c.id = q.chapter_id
+        WHERE q.status = 1
+        <if test="subjectId != null">AND q.subject_id = #{subjectId}</if>
+        <if test="chapterId != null">AND q.chapter_id = #{chapterId}</if>
+        <if test="difficultyFilter != null">AND q.difficulty = #{difficultyFilter}</if>
+        <if test="questionIds != null and questionIds.size() > 0">
+          AND q.id IN <foreach collection="questionIds" item="qid" open="(" separator="," close=")">#{qid}</foreach>
+        </if>
+        ORDER BY q.chapter_id, q.id
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countExplorerList" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM sys_question q
+        WHERE q.status = 1
+        <if test="subjectId != null">AND q.subject_id = #{subjectId}</if>
+        <if test="chapterId != null">AND q.chapter_id = #{chapterId}</if>
+        <if test="questionIds != null and questionIds.size() > 0">
+          AND q.id IN <foreach collection="questionIds" item="qid" open="(" separator="," close=")">#{qid}</foreach>
+        </if>
+    </select>
+
+</mapper>

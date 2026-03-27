@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.CourseMapper">
+
+    <resultMap id="CourseResult" type="com.ruoyi.system.domain.Course">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="code" column="code"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectCourseList" resultMap="CourseResult">
+        SELECT id, name, code, status, remark, create_time
+        FROM sys_course
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND name LIKE concat('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectCourseById" resultMap="CourseResult">
+        SELECT id, name, code, status, remark, create_time FROM sys_course WHERE id = #{id}
+    </select>
+
+    <insert id="insertCourse" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_course(name, code, status, remark)
+        VALUES(#{name}, #{code}, #{status}, #{remark})
+    </insert>
+
+    <update id="updateCourse">
+        UPDATE sys_course
+        SET name = #{name}, code = #{code}, status = #{status}, remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteCourseById">
+        DELETE FROM sys_course WHERE id = #{id}
+    </delete>
+
+</mapper>

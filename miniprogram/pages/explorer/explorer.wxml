@@ -1,0 +1,58 @@
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <icon type="search" size="16" color="#999"></icon>
+      <input class="search-input" placeholder="搜索题目内容..." value="{{searchQuery}}" bindinput="onSearchInput" confirm-type="search" bindconfirm="onSearchConfirm" />
+      <icon type="clear" size="16" color="#999" wx:if="{{searchQuery.length > 0}}" bindtap="clearSearch"></icon>
+    </view>
+  </view>
+
+  <!-- 顶部筛选栏 -->
+  <view class="filter-bar">
+    <picker bindchange="onChapterChange" value="{{chapterIndex}}" range="{{chapters}}" range-key="name">
+      <view class="filter-item">
+        <text class="filter-text">{{chapters[chapterIndex].name}}</text>
+        <text class="arrow-down">▼</text>
+      </view>
+    </picker>
+    
+    <picker bindchange="onStatusChange" value="{{statusIndex}}" range="{{statuses}}" range-key="name">
+      <view class="filter-item">
+        <text class="filter-text">{{statuses[statusIndex].name}}</text>
+        <text class="arrow-down">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <text>共找到 {{filteredQuestions.length}} 道题目</text>
+  </view>
+
+  <!-- 题目列表 -->
+  <scroll-view scroll-y class="list-container">
+    <view class="question-item" wx:for="{{filteredQuestions}}" wx:key="id" bindtap="goToDetail" data-id="{{item.id}}">
+      <view class="item-left">
+        <view class="item-index">{{index + 1}}</view>
+      </view>
+      <view class="item-content">
+        <view class="item-text">{{item.content}}</view>
+        <view class="item-tags">
+          <text class="tag chapter-tag">第 {{item.chapter_id}} 章</text>
+          <text class="tag diff-tag">难度 {{item.difficulty}}</text>
+          <text class="tag status-tag {{item.status}}">{{item.statusText}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="loading-state" wx:if="{{isLoading}}">加载中...</view>
+    <view class="bottom-space"></view>
+  </scroll-view>
+
+  <!-- 暂无数据占位图 / 提示组件 -->
+  <view wx:if="{{noResult}}" class="empty-state">
+    <image class="empty-icon" src="/images/empty.png" mode="aspectFit"></image>
+    <text class="empty-text">暂无匹配的题目，请调整筛选条件</text>
+  </view>
+</view>

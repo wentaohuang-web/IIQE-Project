@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ChapterMapper">
+
+    <resultMap id="ChapterResult" type="com.ruoyi.system.domain.Chapter">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="subjectId" column="subject_id"/>
+        <result property="name" column="name"/>
+        <result property="questionCount" column="question_count"/>
+        <result property="examPlannedCount" column="exam_planned_count"/>
+        <result property="weight" column="weight"/>
+        <result property="sortOrder" column="sort_order"/>
+    </resultMap>
+
+    <select id="selectChapterList" resultMap="ChapterResult">
+        SELECT id, course_id, subject_id, name, question_count, exam_planned_count, weight, sort_order
+        FROM sys_chapter
+        <where>
+            <if test="courseId != null">AND course_id = #{courseId}</if>
+            <if test="subjectId != null">AND subject_id = #{subjectId}</if>
+        </where>
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="selectChapterById" resultMap="ChapterResult">
+        SELECT id, course_id, subject_id, name, question_count, exam_planned_count, weight, sort_order
+        FROM sys_chapter WHERE id = #{id}
+    </select>
+
+    <insert id="insertChapter" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_chapter(course_id, subject_id, name, question_count, exam_planned_count, weight, sort_order)
+        VALUES(#{courseId}, #{subjectId}, #{name}, #{questionCount}, #{examPlannedCount}, #{weight}, #{sortOrder})
+    </insert>
+
+    <update id="updateChapter">
+        UPDATE sys_chapter
+        SET name = #{name}, question_count = #{questionCount},
+            exam_planned_count = #{examPlannedCount}, weight = #{weight}, sort_order = #{sortOrder}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteChapterById">
+        DELETE FROM sys_chapter WHERE id = #{id}
+    </delete>
+
+</mapper>

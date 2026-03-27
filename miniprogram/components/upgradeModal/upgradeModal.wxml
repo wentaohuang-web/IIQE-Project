@@ -1,0 +1,18 @@
+<!-- 升级弹窗 -->
+<view class="overlay show" wx:if="{{showModal}}" bindtap="hideModal">
+    <view class="modal-base" catchtap="stopProgation">
+        <view class="btn-close-modal" bindtap="hideModal">✕</view>
+        <view class="crown-icon-container">
+            <image src="https://yuyukid.com/images/crown.png" style="width: 32px; height: 32px;" mode="aspectFit"></image>
+        </view>
+        <view class="login-title">{{mergedConfig.upgrade.title}}</view>
+        <view class="login-desc"><rich-text nodes="{{mergedConfig.upgrade.desc}}"></rich-text></view>
+        <view class="feature-list">
+            <view wx:for="{{mergedConfig.upgrade.features}}" wx:key="text" class="feature-item">
+                <image src="{{item.icon}}" style="width: 18px; height: 18px; margin-right: 12px;" mode="aspectFit"></image>
+                <text>{{item.text}}</text>
+            </view>
+        </view>
+        <button class="btn-upgrade" bindtap="goToRecharge">{{mergedConfig.upgrade.btnText}}</button>
+    </view>
+</view>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ActivityMapper">
+
+    <resultMap id="ActivityResult" type="com.ruoyi.system.domain.Activity">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="type" column="type"/>
+        <result property="status" column="status"/>
+        <result property="participants" column="participants"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="config" column="config_text"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap id="ActivityLogResult" type="com.ruoyi.system.domain.ActivityLog">
+        <id property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="action" column="event_name"/>
+        <result property="detail" column="reward"/>
+        <result property="createTime" column="event_time"/>
+        <result property="activityName" column="promoter"/>
+        <result property="nickname" column="target_user"/>
+    </resultMap>
+
+    <!-- 说明: sys_activity_log 表列与 ActivityLog 字段映射关系:
+         DB.event_name  -> action (事件类型: invite_success/coupon_send)
+         DB.reward       -> detail (奖励详情)
+         DB.event_time   -> createTime (事件时间)
+         DB.promoter     -> activityName (推广员/来源)
+         DB.target_user  -> nickname (目标用户)
+         注: 此映射系历史表结构遗留, 后续版本应统一重命名 DB 列 -->
+
+    <select id="selectActivityList" resultMap="ActivityResult">
+        SELECT id, name, type, status, participants, start_time, end_time, config_text, create_time
+        FROM sys_activity
+        <where>
+            <if test="type != null and type != ''">AND type = #{type}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectActivityById" resultMap="ActivityResult">
+        SELECT id, name, type, status, participants, start_time, end_time, config_text
+        FROM sys_activity WHERE id = #{id}
+    </select>
+
+    <insert id="insertActivity" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_activity(name, type, status, start_time, end_time, config_text)
+        VALUES(#{name}, #{type}, #{status}, #{startTime}, #{endTime}, #{config})
+    </insert>
+
+    <update id="updateActivity">
+        UPDATE sys_activity
+        SET name = #{name}, type = #{type}, status = #{status},
+            start_time = #{startTime}, end_time = #{endTime}, config_text = #{config}
+        WHERE id = #{id}
+    </update>
+
+    <update id="increaseParticipants">
+        UPDATE sys_activity SET participants = participants + #{delta} WHERE id = #{id}
+    </update>
+
+    <select id="selectActivityLogs" resultMap="ActivityLogResult">
+        SELECT id, activity_id, event_time, promoter, target_user, event_name, status, reward
+        FROM sys_activity_log
+        <where>
+            <if test="activityId != null">AND activity_id = #{activityId}</if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insertActivityLog">
+        INSERT INTO sys_activity_log(activity_id, event_time, promoter, target_user, event_name, status, reward)
+        VALUES(#{activityId}, #{createTime}, #{activityName}, #{nickname}, #{action}, 'success', #{detail})
+    </insert>
+
+</mapper>

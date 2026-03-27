@@ -1,0 +1,15 @@
+<!--components/loginModel/loginModel.wxml-->
+<view class="overlay show" wx:if="{{showModal}}" bindtap="cancelLogin">
+    <view class="modal-base" catchtap="stopProgation">
+        <view class="btn-close-modal" bindtap="cancelLogin">×</view>
+        <view class="login-icon-box">
+            <image src="{{modalConfig.login.icon}}" style="width: 36px; height: 36px;" mode="aspectFit"></image>
+        </view>
+        <view class="login-title">{{modalConfig.login.title}}</view>
+        <view class="login-desc"><rich-text nodes="{{modalConfig.login.desc}}"></rich-text></view>
+        
+        <button class="btn-wechat-login" bindtap="performLogin">
+            <text>{{modalConfig.login.btnText}}</text>
+        </button>
+    </view>
+</view>

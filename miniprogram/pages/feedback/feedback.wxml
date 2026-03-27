@@ -1,0 +1,143 @@
+<view class="container">
+  <!-- 顶部 Tabs -->
+  <view class="nav-tabs">
+    <view 
+      wx:for="{{pageData.tabs}}" 
+      wx:key="index" 
+      class="nav-tab-item {{activeTab === index ? 'active' : ''}}" 
+      bindtap="onTabTap" 
+      data-index="{{index}}"
+    >
+      {{item}}
+    </view>
+  </view>
+
+  <view class="tab-content">
+    <!-- 常见问题 Tab -->
+    <view wx:if="{{activeTab === 0}}" class="faq-list">
+      <view 
+        wx:for="{{pageData.faqs}}" 
+        wx:key="index" 
+        class="faq-item {{item.open ? 'open' : ''}}"
+      >
+        <view class="faq-question" bindtap="onToggleFaq" data-index="{{index}}">
+          <text>{{item.q}}</text>
+          <image class="faq-arrow" src="https://yuyukid.com/images/arrow_down.png" mode="aspectFit"></image>
+        </view>
+        <view class="faq-answer" wx:if="{{item.open}}">
+          <!-- 将 <text>{{item.a}}</text> 替换为 rich-text -->
+          <rich-text nodes="{{item.a}}"></rich-text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交反馈 Tab -->
+    <view wx:if="{{activeTab === 1}}" class="feedback-form">
+      <view class="feedback-card">
+        <label class="form-label">{{pageData.form.descLabel}}</label>
+        <textarea 
+          class="feedback-textarea" 
+          placeholder="{{pageData.form.descPlaceholder}}" 
+          bindinput="onDescriptionInput"
+          bindfocus="onTextareaFocus"
+          value="{{formValue.description}}"
+          selection-start="{{selectionStart}}"
+          selection-end="{{selectionEnd}}"
+        ></textarea>
+        
+        <label class="form-label" style="margin-top: 40rpx;">{{pageData.form.uploadLabel}}</label>
+
+         <!-- 上传图片区域：核心修改部分 -->
+         <view class="upload-area">
+          <!-- 已上传图片展示 -->
+          <view class="uploaded-images-list">
+            <view 
+              class="uploaded-image-item" 
+              wx:for="{{uploadedImages}}" 
+              wx:key="index"
+              wx:for-item="imageUrl"
+            >
+              <!-- 预览图片 -->
+              <image 
+                class="uploaded-image" 
+                src="{{imageUrl}}" 
+                mode="aspectFill"
+                bindtap="previewImage"
+                data-url="{{imageUrl}}"
+              ></image>
+              <!-- 删除图片按钮 -->
+              <view 
+                class="delete-image-btn" 
+                bindtap="deleteImage" 
+                data-index="{{index}}"
+              >
+                ✕
+              </view>
+            </view>
+            
+            <!-- 上传按钮：最多显示3个上传位 -->
+            <view 
+              class="upload-box" 
+              bindtap="onUploadTap" 
+              wx:if="{{uploadedImages.length < 1}}"
+            >
+              <icon type="add" size="30" color="#ccc"></icon>
+              <text>{{pageData.form.uploadText || '上传图片'}}</text>
+            </view>
+          </view>
+          
+          <!-- 上传提示 -->
+          <view class="upload-tips" wx:if="{{uploadedImages.length >= 3}}">
+            <text>最多支持上传3张图片</text>
+          </view>
+        </view>
+
+        <!-- <view class="upload-box" bindtap="onUploadTap">
+          <icon type="add" size="30" color="#ccc"></icon>
+          <text>{{pageData.form.uploadText}}</text>
+        </view> -->
+
+        <input 
+          type="text" 
+          class="contact-input" 
+          placeholder="{{pageData.form.contactPlaceholder}}" 
+          bindinput="onContactInput"
+          value="{{formValue.contact}}"
+        />
+
+        <button 
+          class="btn-submit-fb" 
+          bindtap="onSubmitFeedback" 
+          loading="{{submitting}}" 
+          disabled="{{submitting}}"
+        >
+          {{submitting ? '提交中...' : pageData.form.submitBtnText}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 反馈记录 Tab -->
+    <view wx:if="{{activeTab === 2}}" class="record-list">
+      <view wx:for="{{pageData.records}}" wx:key="index" class="reply-card">
+        <view class="reply-header">
+          <text class="date">{{item.date}}</text>
+          <text class="reply-status {{item.statusClass}}">{{item.status}}</text>
+        </view>
+        <view class="user-content">{{item.content}}</view>
+        
+        <block wx:if="{{item.adminReply}}">
+          <view class="admin-reply-box">
+            <view class="admin-title">
+              <icon type="info" size="14" color="#ff9f1a" style="margin-right: 10rpx;"></icon>
+              官方回复
+            </view>
+            <view class="admin-text">{{item.adminReply}}</view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="info-text">管理员正在查看中...</view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

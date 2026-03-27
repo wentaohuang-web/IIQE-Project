@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "充值记录",
+  "usingComponents": {},
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50,
+  "backgroundTextStyle": "dark"
+}

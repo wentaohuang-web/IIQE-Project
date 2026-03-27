@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "学习诊断报告",
+  "navigationBarBackgroundColor": "#ffffff",
+  "usingComponents": {
+    "ec-canvas": "../../ec-canvas/ec-canvas"
+  }
+}

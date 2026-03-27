@@ -1,0 +1,84 @@
+<!-- miniprogram/pages/report/report.wxml -->
+<view class="container">
+  <!-- 顶部科目选择 -->
+  <view class="subject-tabs">
+    <view class="tab {{currentSubject === '1' ? 'active' : ''}}" data-sub="1" bindtap="switchSubject">卷一 (保险原理)</view>
+    <view class="tab {{currentSubject === '3' ? 'active' : ''}}" data-sub="3" bindtap="switchSubject">卷三 (长期保险)</view>
+  </view>
+
+  <view class="report-content">
+    <view wx:if="{{reportStatusText}}" class="status-banner {{showEmptyState ? 'status-banner-empty' : 'status-banner-info'}}">
+      {{reportStatusText}}
+    </view>
+    
+    <!-- 1. 系统预测分 -->
+    <view class="card">
+      <view class="card-title border-primary">系统预测分</view>
+      <view class="chart-box gauge-box">
+        <ec-canvas id="chart-gauge" canvas-id="chart-gauge" ec="{{ ecGauge }}"></ec-canvas>
+      </view>
+      <view class="hint text-center">预估通过率，70分及格<br/>建议保持 > 80分</view>
+    </view>
+
+    <!-- 2. Scope池状态 -->
+    <view class="card">
+      <view class="card-header">
+        <view class="card-title border-success">精选千题池状态</view>
+        <view class="tag-danger">今日待复习: {{reportData.weaknessStats.dueReview || 0}}题</view>
+      </view>
+      <view class="chart-box pie-box">
+        <ec-canvas id="chart-pie" canvas-id="chart-pie" ec="{{ ecPie }}"></ec-canvas>
+      </view>
+    </view>
+
+    <!-- 3. 错题死穴分析 -->
+    <view class="card">
+      <view class="card-title border-danger">错题死穴分析</view>
+      <view class="stats-grid">
+        <view class="stat-box danger-box">
+          <view class="stat-num text-danger">{{reportData.weaknessStats.stubbornCount || 0}}</view>
+          <view class="stat-desc">连错5次以上<br/>(一生之敌)</view>
+        </view>
+        <view class="stat-box success-box">
+          <view class="stat-num text-success">{{reportData.weaknessStats.recentCount || 0}}</view>
+          <view class="stat-desc">最新进入错题本<br/>(查漏补缺)</view>
+        </view>
+        <view class="stat-box full-width info-box">
+          <view class="stat-text">平均每题耗时: <text class="text-primary font-bold">{{reportData.weaknessStats.avgTime || '--'}}</text></view>
+          <view class="stat-desc-sub">{{reportData.weaknessStats.timeDesc || ''}}</view>
+        </view>
+      </view>
+      <button class="btn-outline" bindtap="viewWeakness">查看薄弱点题集</button>
+    </view>
+
+    <!-- 4. 章节击破率 -->
+    <view class="card">
+      <view class="card-title border-warning">各章节掌握率 vs 考试权重</view>
+      <view class="chart-box bar-chapter-box">
+        <ec-canvas id="chart-bar-chapter" canvas-id="chart-bar-chapter" ec="{{ ecChapter }}"></ec-canvas>
+      </view>
+    </view>
+
+    <!-- 5. 模考历程 -->
+    <view class="card">
+      <view class="card-header">
+        <view class="card-title border-purple">全真模考历程</view>
+      </view>
+      <view class="chart-box line-exam-box">
+        <ec-canvas id="chart-line-exam" canvas-id="chart-line-exam" ec="{{ ecExam }}"></ec-canvas>
+      </view>
+    </view>
+
+    <!-- 6. 活跃度 -->
+    <view class="card">
+      <view class="card-header">
+        <view class="card-title border-teal">每日做题卷入量 (备考全周期)</view>
+        <view class="tag-info">共计: 30天</view>
+      </view>
+      <view class="chart-box bar-activity-box">
+        <ec-canvas id="chart-bar-activity" canvas-id="chart-bar-activity" ec="{{ ecActivity }}"></ec-canvas>
+      </view>
+    </view>
+
+  </view>
+</view>

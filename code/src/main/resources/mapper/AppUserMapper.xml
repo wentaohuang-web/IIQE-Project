@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.AppUserMapper">
+
+    <resultMap id="AppUserResult" type="com.ruoyi.system.domain.SysAppUser">
+        <id property="id" column="id"/>
+        <result property="nickname" column="nickname"/>
+        <result property="openid" column="openid"/>
+        <result property="avatar" column="avatar"/>
+        <result property="phone" column="phone"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="email" column="email"/>
+        <result property="memberType" column="member_type"/>
+        <result property="memberExpireAt" column="member_expire_at"/>
+        <result property="isPromoter" column="is_promoter"/>
+        <result property="promoterStatus" column="promoter_status"/>
+        <result property="trialCount" column="trial_count"/>
+        <result property="dailyLimit" column="daily_limit"/>
+        <result property="avgSpeedMs" column="avg_speed_ms"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="selectRegisterUserList" resultMap="AppUserResult">
+        SELECT id, nickname, openid, avatar, phone, contact_phone, email,
+               member_type, member_expire_at, is_promoter, promoter_status,
+               trial_count, daily_limit, avg_speed_ms, created_at
+        FROM sys_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (nickname LIKE concat('%', #{keyword}, '%') OR phone LIKE concat('%', #{keyword}, '%'))
+            </if>
+            <if test="memberType != null and memberType != ''">
+                AND member_type = #{memberType}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectUserById" resultMap="AppUserResult">
+        SELECT id, nickname, openid, avatar, phone, contact_phone, email,
+               member_type, member_expire_at, is_promoter, promoter_status,
+               trial_count, daily_limit, avg_speed_ms, created_at
+        FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="selectUserByOpenid" resultMap="AppUserResult">
+        SELECT id, nickname, openid, avatar, phone, contact_phone, email,
+               member_type, member_expire_at, is_promoter, promoter_status,
+               trial_count, daily_limit, avg_speed_ms, created_at
+        FROM sys_user WHERE openid = #{openid}
+        LIMIT 1
+    </select>
+
+    <select id="selectUserByPhone" resultMap="AppUserResult">
+        SELECT id, nickname, openid, avatar, phone, contact_phone, email,
+               member_type, member_expire_at, is_promoter, promoter_status,
+               trial_count, daily_limit, avg_speed_ms, created_at
+        FROM sys_user WHERE phone = #{phone}
+        LIMIT 1
+    </select>
+
+    <select id="selectAvgSpeedMs" resultType="java.lang.Double">
+        SELECT avg_speed_ms FROM sys_user WHERE id = #{id}
+    </select>
+
+    <update id="updateAvgSpeedMs">
+        UPDATE sys_user SET avg_speed_ms = #{avgSpeedMs} WHERE id = #{id}
+    </update>
+
+    <update id="renewUser">
+        UPDATE sys_user SET member_expire_at = #{expireAt} WHERE id = #{id}
+    </update>
+
+    <update id="updateProfile">
+        UPDATE sys_user
+        <set>
+            <if test="nickname != null and nickname != ''">nickname = #{nickname},</if>
+            <if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="email != null">email = #{email},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user(nickname, openid, avatar, phone, contact_phone, email,
+                             member_type, member_expire_at, is_promoter, promoter_status,
+                             trial_count, daily_limit, avg_speed_ms)
+        VALUES(#{nickname}, #{openid}, #{avatar}, #{phone}, #{contactPhone}, #{email},
+               #{memberType}, #{memberExpireAt}, #{isPromoter}, #{promoterStatus},
+               #{trialCount}, #{dailyLimit}, #{avgSpeedMs})
+    </insert>
+
+    <update id="updateRegisterProfile">
+        UPDATE sys_user
+        <set>
+            <if test="nickname != null and nickname != ''">nickname = #{nickname},</if>
+            <if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="contactPhone != null and contactPhone != ''">contact_phone = #{contactPhone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="openid != null and openid != ''">openid = #{openid},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteUserById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,31 @@
+<view class="container">
+  <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+    <image class="avatar" src="{{userInfo.avatarUrl || '/images/user.png'}}" mode="aspectFill"></image>
+    <view class="edit-btn">更换头像</view>
+  </button>
+  
+  <view class="form-list">
+    <view class="form-item">
+      <view class="label">昵称</view>
+      <input type="nickname" class="input" value="{{userInfo.nickName}}" bindchange="onNicknameChange" bindinput="onNicknameInput" placeholder="请输入昵称" />
+    </view>
+    
+    <view class="form-item">
+      <view class="label">绑定手机</view>
+      <input class="input" value="{{userInfo.phone}}" disabled placeholder="未绑定手机" />
+      <view class="tag" wx:if="{{userInfo.phone}}">已验证</view>
+    </view>
+
+    <view class="form-item">
+      <view class="label">联系电话</view>
+      <input type="number" class="input" value="{{userInfo.contactPhone}}" bindinput="onContactPhoneInput" placeholder="请输入常用联系电话" maxlength="11" />
+    </view>
+
+    <view class="form-item">
+      <view class="label">电子邮箱</view>
+      <input type="text" class="input" value="{{userInfo.email}}" bindinput="onEmailInput" placeholder="请输入常用电子邮箱" />
+    </view>
+  </view>
+
+  <button class="btn-save" bindtap="saveInfo">保存修改</button>
+</view>

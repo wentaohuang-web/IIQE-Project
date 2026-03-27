@@ -1,0 +1,228 @@
+.container {
+  padding: 20rpx 30rpx;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 顶部统计卡片 */
+.summary-card {
+  background: white;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.summary-label {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.summary-amount {
+  display: flex;
+  align-items: baseline;
+  color: #333;
+}
+
+.summary-amount .currency {
+  font-size: 36rpx;
+  font-weight: 500;
+  margin-right: 4rpx;
+}
+
+.summary-amount .value {
+  font-size: 64rpx;
+  font-weight: bold;
+  font-family: 'DIN Alternate', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* 记录列表 */
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.record-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.02);
+}
+
+.record-icon-box {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.record-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.record-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.record-amount {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff9f1a;
+}
+
+.record-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.record-status {
+  font-size: 24rpx;
+  color: #52c41a; /* 成功状态颜色 */
+}
+
+/* 客服提示 */
+.service-tip {
+  text-align: center;
+  margin-top: 60rpx;
+  font-size: 26rpx;
+  color: #999;
+  padding-bottom: 40rpx;
+}
+
+/* 全局容器 */
+.app-container {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 页面标题 */
+.page-header {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #eee;
+  margin-bottom: 20rpx;
+}
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 无数据状态 */
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 20rpx;
+}
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 30rpx;
+}
+.reload-btn {
+  background-color: #007aff;
+  color: #fff;
+  border: none;
+  border-radius: 8rpx;
+  padding: 15rpx 30rpx;
+  font-size: 26rpx;
+}
+
+/* 记录列表 */
+.record-list {
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.record-item:last-child {
+  border-bottom: none;
+}
+.record-title {
+  font-size: 30rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+.record-time {
+  font-size: 24rpx;
+  color: #999;
+}
+.record-price {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #007aff;
+  margin-bottom: 10rpx;
+  display: block;
+}
+.record-status {
+  font-size: 24rpx;
+}
+.record-status.success {
+  color: #00cc66;
+}
+.record-status.fail {
+  color: #ff3333;
+}
+
+/* 加载中状态 */
+.loading-container {
+  padding: 30rpx 0;
+  text-align: center;
+}
+.loading-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.no-more-tip{
+  display: flex;
+  margin: 30rpx 0;
+  align-items: center;
+  justify-content: center;
+}

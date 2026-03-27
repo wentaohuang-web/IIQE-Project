@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "智能刷题",
+  "usingComponents": {
+    "upgrade-modal": "../../components/upgradeModal/upgradeModal",
+    "login-modal": "../../components/loginModal/loginModal"
+  }
+}

@@ -1,0 +1,36 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Wechat Miniprogram
+miniprogram_npm/
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+
+# OS files
+__MACOSX/
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Others
+*.zip
+apache-maven-*/

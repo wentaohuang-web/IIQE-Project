@@ -1,0 +1,52 @@
+<view class="container">
+  <!-- 顶部统计与筛选 -->
+  <view class="header-section">
+    <view class="stats-box">
+      <view class="stat-item">
+        <text class="stat-num">{{totalMistakes}}</text>
+        <text class="stat-label">错题总数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num green">{{masteredCount}}</text>
+        <text class="stat-label">已消灭</text>
+      </view>
+    </view>
+    
+    <view class="filter-tabs">
+      <view class="tab {{currentTab === 'chapter' ? 'active' : ''}}" bindtap="switchTab" data-tab="chapter">按章节</view>
+      <view class="tab {{currentTab === 'time' ? 'active' : ''}}" bindtap="switchTab" data-tab="time">按时间</view>
+      <view class="tab {{currentTab === 'error' ? 'active' : ''}}" bindtap="switchTab" data-tab="error">按错数</view>
+    </view>
+  </view>
+
+  <!-- 错题列表 -->
+  <scroll-view scroll-y class="list-container" wx:if="{{mistakes.length > 0}}">
+    <view class="question-card" wx:for="{{mistakes}}" wx:key="id" bindtap="goToDetail" data-id="{{item.id}}">
+      <view class="card-header">
+        <view class="tag-group">
+          <text class="tag chapter-tag">第 {{item.chapter_id}} 章</text>
+          <text class="tag error-tag">错 {{item.error_count}} 次</text>
+        </view>
+        <text class="time-text">{{item.last_error_time}}</text>
+      </view>
+      <view class="question-content">{{item.content}}</view>
+      <view class="card-footer">
+        <view class="status-text {{item.is_mastered ? 'mastered' : 'learning'}}">
+          {{item.is_mastered ? '已掌握' : '待复习'}}
+        </view>
+        <button class="btn-practice" catchtap="practiceQuestion" data-id="{{item.id}}">{{isReadonly ? '去查看' : '去复习'}}</button>
+      </view>
+    </view>
+    <view class="bottom-space"></view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <image class="empty-img" src="/images/empty.png" mode="aspectFit"></image>
+    <text class="empty-text">{{isReadonly ? '该学生太棒了！目前没有错题' : '太棒了！目前没有错题'}}</text>
+    <button class="btn-primary" bindtap="goBack" wx:if="{{!isReadonly}}">继续刷题</button>
+  </view>
+
+  <!-- 登录组件 -->
+  <login-modal showModal="{{isLoginModalShow}}" bind:loginSuccess="onLoginSuccess" bind:loginCancel="onLoginCancel" bind:modalClose="onModalClose"></login-modal>
+</view>

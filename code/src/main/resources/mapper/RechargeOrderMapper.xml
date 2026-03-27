@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.RechargeOrderMapper">
+
+    <resultMap id="RechargeOrderResult" type="com.ruoyi.system.domain.RechargeOrder">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="goodsId" column="goods_id"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="payMoney" column="pay_money"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="couponCode" column="coupon_code"/>
+        <result property="userCouponId" column="user_coupon_id"/>
+        <result property="payResult" column="pay_result"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_recharge_order(user_id, goods_id, goods_name, pay_money, discount_amount, coupon_code, user_coupon_id, pay_result, update_time)
+        VALUES(#{userId}, #{goodsId}, #{goodsName}, #{payMoney}, #{discountAmount}, #{couponCode}, #{userCouponId}, #{payResult}, #{updateTime})
+    </insert>
+
+    <select id="selectOrderById" resultMap="RechargeOrderResult">
+        SELECT id, user_id, goods_id, goods_name, pay_money, discount_amount, coupon_code, user_coupon_id, pay_result, create_time, update_time
+        FROM sys_recharge_order
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <update id="updateOrderStatus">
+        UPDATE sys_recharge_order
+        SET pay_result = #{payResult}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectOrdersByUser" resultMap="RechargeOrderResult">
+        SELECT id, user_id, goods_id, goods_name, pay_money, discount_amount, coupon_code, user_coupon_id, pay_result, create_time, update_time
+        FROM sys_recharge_order
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countOrdersByUser" resultType="int">
+        SELECT COUNT(1)
+        FROM sys_recharge_order
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="sumSuccessPayMoneyByUser" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(pay_money), 0)
+        FROM sys_recharge_order
+        WHERE user_id = #{userId} AND pay_result = '10'
+    </select>
+</mapper>

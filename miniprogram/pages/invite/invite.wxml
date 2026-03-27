@@ -1,0 +1,262 @@
+<!-- pages/invite/invite.wxml -->
+<!-- 邀请活动页面：
+  1. 邀请者视图 (isInviteeView = false) - 用户分享邀请链接
+  2. 被邀请者视图 (isInviteeView = true) - 好友打开链接领取奖励
+-->
+
+<!-- ============================================== -->
+<!-- 1. 邀请者视图 (主动发起邀请的用户)                -->
+<!-- ============================================== -->
+<view class="inviter-view" wx:if="{{!isInviteeView}}">
+  
+  <!-- 1.1 Hero Section 顶部宣传图 -->
+  <view class="hero">
+    <!-- 背景图 -->
+    <image class="hero-bg" src="https://yuyukid.com/images/invite_hero_bg.png" mode="widthFix"></image>
+    
+    <!-- 悬浮在背景图上的文字内容 -->
+    <view class="hero-content">
+      <view class="hero-title">{{activityData.heroTitle || '每邀请1位好友可领'}}</view>
+      <view class="hero-highlight">{{activityData.heroHighlight || '7天高级会员'}}</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <!-- 1.2 分享操作区 -->
+    <view class="action-area">
+      <button class="share-btn" open-type="share">立即邀请</button>
+    </view>
+
+    <!-- 1.3 邀请收益统计卡片 -->
+    <view class="card stats-card">
+      <view class="card-header-tab">
+        <text>邀请收益</text>
+      </view>
+      <view class="card-content">
+        <view class="card-link" bindtap="showInviteList">查看邀请列表 ></view>
+        <view class="stats-row">
+          <view class="stat-block">
+            <view class="stat-value"><text class="num">{{inviteCount || 1}}</text>人</view>
+            <text class="stat-label">邀请用户</text>
+          </view>
+          
+          <!-- 装饰箭头 -->
+          <view class="stat-arrow">
+            <view class="css-arrow"></view>
+          </view>
+          
+          <view class="stat-block">
+            <view class="stat-value"><text class="num">{{rewardDays || 7}}</text>天</view>
+            <text class="stat-label">获得会员天数</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 1.4 活动流程说明卡片 -->
+    <view class="card process-card">
+      <view class="card-header-tab">
+        <text>活动流程</text>
+      </view>
+      <view class="card-content">
+        <view class="card-link" bindtap="showRules" style="z-index: 10;">活动规则 ></view>
+        <view class="process-row">
+          <view class="step">
+            <view class="step-icon-wrap">
+              <image src="https://yuyukid.com/images/share.png" mode="aspectFit" class="step-icon" ></image>
+            </view>
+            <view class="step-text">分享活动</view>
+          </view>
+          <view class="step-line"></view>
+          <view class="step">
+            <view class="step-icon-wrap">
+              <image src="https://yuyukid.com/images/crown.png" mode="aspectFit" class="step-icon"></image>
+            </view>
+            <view class="step-text">好友成为会员</view>
+          </view>
+          <view class="step-line"></view>
+          <view class="step">
+            <view class="step-icon-wrap">
+              <image src="https://yuyukid.com/images/gift.png" mode="aspectFit" class="step-icon" ></image>
+            </view>
+            <view class="step-text">获得奖励</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============================================== -->
+  <!-- 1.5 邀请列表弹窗 (查看已邀请好友)                  -->
+  <!-- ============================================== -->
+  <view class="modal-mask" wx:if="{{showModal}}" bindtap="hideInviteList">
+    <view class="modal-content" catchtap="true">
+      <view class="modal-header">
+        <text class="modal-title">我邀请的好友</text>
+        <view class="close-btn" bindtap="hideInviteList">
+          <text>×</text>
+        </view>
+      </view>
+      
+      <!-- 列表为空时的状态 -->
+      <view class="empty-state" wx:if="{{!inviteList || inviteList.length === 0}}">
+        <text class="empty-text">暂无邀请记录，快去邀请好友吧~</text>
+      </view>
+
+      <!-- 邀请记录列表 -->
+      <scroll-view scroll-y class="invite-list" bindscrolltolower="loadMoreInvites" wx:else>
+        <block wx:for="{{inviteList}}" wx:key="index">
+          <view class="invite-item">
+              <view class="item-avatar">
+                <image src="{{item.avatar || 'https://yuyukid.com/images/default-avatar.jpg'}}" mode="aspectFill"></image>
+              </view>
+              <view class="item-info">
+                <view class="name">{{item.name}}</view>
+                <view class="time">{{item.time}}</view>
+              </view>
+              <view class="item-status">
+                <view class="reward">+{{item.days}}天</view>
+                <view class="status {{item.status === '已发放' ? 'success' : 'pending'}}">{{item.status}}</view>
+              </view>
+          </view>
+        </block>
+        
+        <!-- 列表底部状态 -->
+        <view class="loading-status">
+          <text wx:if="{{isLoading}}">加载中...</text>
+          <text wx:elif="{{isNoMoreData && inviteList.length > 0}}">没有更多记录了</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- ============================================== -->
+  <!-- 1.6 活动规则弹窗                                  -->
+  <!-- ============================================== -->
+  <view class="modal-mask" wx:if="{{showRules}}" bindtap="hideRules">
+    <view class="modal-content rules-modal" catchtap="true">
+      <view class="modal-header">
+        <text class="modal-title">活动规则</text>
+        <view class="close-btn" bindtap="hideRules">
+          <text>×</text>
+        </view>
+      </view>
+      
+      <scroll-view scroll-y class="rules-content">
+          <view class="rules-text">
+            <view class="rules-p">{{config.rulesIntro || '参与活动前,请仔细阅读活动规则的各个条款...'}}</view>
+            
+            <block wx:if="{{config.rules}}">
+              <block wx:for="{{config.rules}}" wx:key="index">
+                <view class="rules-h3">{{item.title}}</view>
+                <view class="rules-p" wx:for="{{item.content}}" wx:key="idx" wx:for-item="text">{{text}}</view>
+              </block>
+            </block>
+            <block wx:else>
+              <!-- 默认备用规则文案 -->
+              <view class="rules-h3">1、活动门槛与活动奖励</view>
+              <view class="rules-p">1.1、活动门槛。用户参与活动,系统将赠送高级会员天数...</view>
+              <!-- ...其他默认规则省略... -->
+            </block>
+          </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>
+
+<!-- ============================================== -->
+<!-- 2. 被邀请者视图 (通过分享链接进入的好友)            -->
+<!-- ============================================== -->
+<view class="invitee-view" wx:if="{{isInviteeView}}">
+  
+  <!-- 2.1 顶部欢迎文案 -->
+  <view class="invitee-header">
+    <view class="invitee-subtitle">
+      <view class="line"></view>
+      <text>{{config.invitee.subtitle || '好友邀请体验'}}</text>
+      <view class="line"></view>
+    </view>
+    <view class="invitee-title">{{config.invitee.title || '专业保险方案工具'}}</view>
+    <view class="invitee-desc">{{config.invitee.desc || '出方案 | 看比较 | 查数据'}}</view>
+  </view>
+
+  <!-- 2.2 礼包领取卡片 -->
+  <view class="gift-card">
+    <view class="gift-card-header">{{isExistingMember ? '温馨提示' : '好友送您'}}</view>
+    
+    <!-- 2.2.1 新用户显示礼包详情 -->
+    <view class="gift-content" wx:if="{{!isExistingMember}}">
+      <view class="gift-item">
+        <view class="gift-tag">会员天数</view>
+        <view class="gift-value"><text class="num">{{activityData.giftDays || 7}}</text>天</view>
+        <view class="gift-label">高级会员</view>
+      </view>
+      <view class="gift-plus">+</view>
+      <view class="gift-item">
+        <view class="gift-tag">优惠券</view>
+        <view class="gift-value"><text class="num">{{activityData.giftCoupon || 60}}</text>元</view>
+        <view class="gift-label">年度会员\n优惠券</view>
+      </view>
+    </view>
+
+    <!-- 2.2.2 老用户显示提示信息 -->
+    <view class="gift-content existing-member-content" wx:else>
+      <text class="existing-member-text">活动仅限新用户参加</text>
+    </view>
+
+    <!-- 领取/跳转按钮 -->
+    <button class="receive-btn" bindtap="{{isExistingMember ? 'goToHome' : 'receiveGift'}}">{{isExistingMember ? '前往维港充电保' : '立即领取'}}</button>
+    <view class="agreement-text" wx:if="{{!isExistingMember}}">领取即同意《隐私协议》和《用户使用协议》</view>
+  </view>
+
+
+  <!-- 2.3 会员功能展示区 -->
+  <view class="section-title">
+    <text class="leaf-fallback">🍃</text>
+    <text>高级会员享受更多功能</text>
+    <text class="leaf-fallback">🍃</text>
+  </view>
+  
+  <view class="feature-grid">
+    <!-- 动态配置特性列表 -->
+    <block wx:if="{{config.invitee.features}}">
+      <view class="feature-item" wx:for="{{config.invitee.features}}" wx:key="index">
+        <view class="feature-icon-wrap">
+          <image class="feature-icon" src="{{item.icon}}" mode="aspectFit"></image>
+        </view>
+        <text>{{item.title}}</text>
+        <text class="feature-sub">{{item.sub}}</text>
+      </view>
+    </block>
+    <!-- 静态兜底特性列表 -->
+    <block wx:else>
+      <view class="feature-item">
+        <view class="feature-icon-wrap">
+          <image class="feature-icon" src="../../images/icon_plan.png" mode="aspectFit"></image>
+        </view>
+        <text>无限制作</text>
+        <text class="feature-sub">保险方案</text>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon-wrap">
+          <image class="feature-icon" src="../../images/icon_compare.png" mode="aspectFit"></image>
+        </view>
+        <text>自由对比</text>
+        <text class="feature-sub">各家公司产品</text>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon-wrap">
+          <image class="feature-icon" src="../../images/icon_share.png" mode="aspectFit"></image>
+        </view>
+        <text>一键分享</text>
+        <text class="feature-sub">计划及比较</text>
+      </view>
+    </block>
+  </view>
+</view>
+
+<login-modal
+  showModal="{{showLoginModal}}" 
+  bind:loginSuccess="onLoginSuccess"
+  bind:modalClose="onModalClose"
+></login-modal>

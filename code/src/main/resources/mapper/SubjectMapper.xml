@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SubjectMapper">
+
+    <resultMap id="SubjectResult" type="com.ruoyi.system.domain.Subject">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="code" column="code"/>
+        <result property="name" column="name"/>
+        <result property="shortName" column="short_name"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="tags" column="tags"/>
+        <result property="totalQuestions" column="total_questions"/>
+        <result property="mockTotalQuestions" column="mock_total_questions"/>
+        <result property="mockDurationMinutes" column="mock_duration_minutes"/>
+        <result property="description" column="description"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectSubjectList" resultMap="SubjectResult">
+        SELECT id, course_id, code, name, short_name, cover_url, tags, total_questions,
+               mock_total_questions, mock_duration_minutes, description, status
+        FROM sys_subject
+        <where>
+            <if test="courseId != null">
+                AND course_id = #{courseId}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectSubjectById" resultMap="SubjectResult">
+        SELECT id, course_id, code, name, short_name, cover_url, tags, total_questions,
+               mock_total_questions, mock_duration_minutes, description, status
+        FROM sys_subject WHERE id = #{id}
+    </select>
+
+    <select id="selectSubjectByCode" resultMap="SubjectResult">
+        SELECT id, course_id, code, name, short_name, cover_url, tags, total_questions,
+               mock_total_questions, mock_duration_minutes, description, status
+        FROM sys_subject WHERE code = #{code} LIMIT 1
+    </select>
+
+    <insert id="insertSubject" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_subject(course_id, code, name, short_name, cover_url, tags,
+                                total_questions, mock_total_questions, mock_duration_minutes, description, status)
+        VALUES(#{courseId}, #{code}, #{name}, #{shortName}, #{coverUrl}, #{tags},
+               #{totalQuestions}, #{mockTotalQuestions}, #{mockDurationMinutes}, #{description}, #{status})
+    </insert>
+
+    <update id="updateSubject">
+        UPDATE sys_subject
+        SET course_id = #{courseId}, code = #{code}, name = #{name}, short_name = #{shortName},
+            cover_url = #{coverUrl}, tags = #{tags}, total_questions = #{totalQuestions},
+            mock_total_questions = #{mockTotalQuestions}, mock_duration_minutes = #{mockDurationMinutes},
+            description = #{description}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteSubjectById">
+        DELETE FROM sys_subject WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,564 @@
+package com.ruoyi.system.service.impl;
+
+import com.ruoyi.system.mapper.AdminMapper;
+import com.ruoyi.system.service.AdminService;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+@Service
+public class AdminServiceImpl implements AdminService {
+    private final AdminMapper adminMapper;
+
+    public AdminServiceImpl(AdminMapper adminMapper) {
+        this.adminMapper = adminMapper;
+    }
+
+    @Override
+    public Map<String, Object> dashboardOverview() {
+        return adminMapper.overview();
+    }
+
+    @Override
+    public List<Map<String, Object>> dashboardSubjectHeat() {
+        List<Map<String, Object>> subjects = adminMapper.listSubjects(null);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map<String, Object> s : subjects) {
+            result.add(Map.of(
+                    "subjectId", s.get("id"),
+                    "subjectName", s.get("name"),
+                    "questionCount", s.get("totalQuestions")
+            ));
+        }
+        return result;
+    }
+
+    @Override
+    public List<Map<String, Object>> dashboardAlerts() {
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<Map<String, Object>> learning = adminMapper.listLearningUsers(null, "risk");
+        if (!learning.isEmpty()) {
+            list.add(Map.of("type", "risk_user", "message", "存在高风险考生：" + learning.size() + "人"));
+        }
+        List<Map<String, Object>> questions = adminMapper.listQuestions(null, null, 1, null);
+        long highError = questions.stream()
+                .filter(q -> intVal(q.get("statsAttempts"), 0) >= 10)
+                .filter(q -> {
+                    int attempts = intVal(q.get("statsAttempts"), 0);
+                    int errors = intVal(q.get("statsErrors"), 0);
+                    return attempts > 0 && ((double) errors / attempts) >= 0.7;
+                }).count();
+        if (highError > 0) {
+            list.add(Map.of("type", "high_error", "message", "高错题预警：" + highError + "题"));
+        }
+        if (list.isEmpty()) {
+            list.add(Map.of("type", "normal", "message", "系统运行正常"));
+        }
+        return list;
+    }
+
+    @Override
+    public List<Map<String, Object>> listCourses(String keyword) {
+        return adminMapper.listCourses(keyword);
+    }
+
+    @Override
+    public void saveCourse(Map<String, Object> body) {
+        adminMapper.insertCourse((String) body.get("name"), (String) body.get("code"), intVal(body.get("status"), 1));
+    }
+
+    @Override
+    public void updateCourse(Long id, Map<String, Object> body) {
+        adminMapper.updateCourse(id, (String) body.get("name"), (String) body.get("code"), intVal(body.get("status"), 1));
+    }
+
+    @Override
+    public void deleteCourse(Long id) {
+        adminMapper.deleteCourse(id);
+    }
+
+    @Override
+    public List<Map<String, Object>> listSubjects(Long courseId) {
+        return adminMapper.listSubjects(courseId);
+    }
+
+    @Override
+    public void saveSubject(Map<String, Object> body) {
+        adminMapper.insertSubject(
+                longVal(body.get("courseId")),
+                str(body.get("code")),
+                str(body.get("name")),
+                str(body.get("coverUrl")),
+                str(body.get("tags")),
+                intVal(body.get("totalQuestions"), 0),
+                intVal(body.get("status"), 1)
+        );
+    }
+
+    @Override
+    public void updateSubject(Long id, Map<String, Object> body) {
+        adminMapper.updateSubject(
+                id,
+                longVal(body.get("courseId")),
+                str(body.get("code")),
+                str(body.get("name")),
+                str(body.get("coverUrl")),
+                str(body.get("tags")),
+                intVal(body.get("totalQuestions"), 0),
+                intVal(body.get("status"), 1)
+        );
+    }
+
+    @Override
+    public void deleteSubject(Long id) {
+        adminMapper.deleteSubject(id);
+    }
+
+    @Override
+    public List<Map<String, Object>> listChapters(Long courseId, Long subjectId) {
+        return adminMapper.listChapters(courseId, subjectId);
+    }
+
+    @Override
+    public void saveChapter(Map<String, Object> body) {
+        adminMapper.insertChapter(
+                longVal(body.get("courseId")),
+                longVal(body.get("subjectId")),
+                str(body.get("name")),
+                intVal(body.get("questionCount"), 0),
+                intVal(body.get("examPlannedCount"), 0),
+                dblVal(body.get("weight"), 0D)
+        );
+    }
+
+    @Override
+    public void updateChapter(Long id, Map<String, Object> body) {
+        adminMapper.updateChapter(
+                id,
+                str(body.get("name")),
+                intVal(body.get("questionCount"), 0),
+                intVal(body.get("examPlannedCount"), 0),
+                dblVal(body.get("weight"), 0D)
+        );
+    }
+
+    @Override
+    public void deleteChapter(Long id) {
+        adminMapper.deleteChapter(id);
+    }
+
+    @Override
+    public List<Map<String, Object>> listQuestions(Long subjectId, Integer difficulty, Integer status, String keyword) {
+        return adminMapper.listQuestions(subjectId, difficulty, status, keyword);
+    }
+
+    @Override
+    public void saveQuestion(Map<String, Object> body) {
+        adminMapper.insertQuestion(
+                longVal(body.get("courseId")),
+                longVal(body.get("subjectId")),
+                longVal(body.get("chapterId")),
+                str(body.get("content")),
+                str(body.get("optionsText")),
+                str(body.get("answer")),
+                str(body.get("analysis")),
+                intVal(body.get("difficulty"), 1),
+                intVal(body.get("status"), 1),
+                intVal(body.get("isMustDo"), 0)
+        );
+    }
+
+    @Override
+    public void updateQuestion(Long id, Map<String, Object> body) {
+        adminMapper.updateQuestion(
+                id,
+                longVal(body.get("courseId")),
+                longVal(body.get("subjectId")),
+                longVal(body.get("chapterId")),
+                str(body.get("content")),
+                str(body.get("optionsText")),
+                str(body.get("answer")),
+                str(body.get("analysis")),
+                intVal(body.get("difficulty"), 1),
+                intVal(body.get("status"), 1),
+                intVal(body.get("isMustDo"), 0)
+        );
+    }
+
+    @Override
+    public void deleteQuestion(Long id) {
+        adminMapper.deleteQuestion(id);
+    }
+
+    @Override
+    public String recalculateDifficulty() {
+        List<Map<String, Object>> questions = adminMapper.listQuestions(null, null, null, null);
+        int count = 0;
+        for (Map<String, Object> q : questions) {
+            int attempts = intVal(q.get("statsAttempts"), 0);
+            int errors = intVal(q.get("statsErrors"), 0);
+            int difficulty = 1;
+            if (attempts >= 10) {
+                double ratio = attempts == 0 ? 0D : ((double) errors / attempts);
+                if (ratio >= 0.7) difficulty = 3;
+                else if (ratio >= 0.5) difficulty = 2;
+                else if (ratio <= 0.2) difficulty = 0;
+            }
+            Map<String, Object> body = new HashMap<>();
+            body.put("courseId", q.get("courseId"));
+            body.put("subjectId", q.get("subjectId"));
+            body.put("chapterId", q.get("chapterId"));
+            body.put("content", q.get("content"));
+            body.put("optionsText", q.get("optionsText"));
+            body.put("answer", q.get("answer"));
+            body.put("analysis", q.get("analysis"));
+            body.put("difficulty", difficulty);
+            body.put("status", q.get("status"));
+            body.put("isMustDo", q.get("isMustDo"));
+            updateQuestion(longVal(q.get("id")), body);
+            count++;
+        }
+        return "已重算题目难度：" + count + " 条";
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String importQuestions(MultipartFile file, Long courseId, Long subjectId, Long defaultChapterId, String conflictPolicy) {
+        int insert = 0;
+        int update = 0;
+        int skip = 0;
+        int fail = 0;
+        List<String> errors = new ArrayList<>();
+        boolean updateMode = "update".equalsIgnoreCase(conflictPolicy);
+        try (InputStream in = file.getInputStream(); Workbook wb = WorkbookFactory.create(in)) {
+            Sheet sheet = wb.getSheetAt(0);
+            if (sheet == null || sheet.getRow(0) == null) {
+                throw new IllegalArgumentException("Excel为空");
+            }
+            Map<String, Integer> header = parseHeader(sheet.getRow(0));
+            int contentCol = mustCol(header, "题目", "题干", "content");
+            int answerCol = mustCol(header, "正确答案", "答案", "answer");
+            int optionCol = findCol(header, "选项", "options", "选项JSON");
+            int chapterCol = findCol(header, "章节ID", "chapterId", "章节");
+            int analysisCol = findCol(header, "解析", "analysis");
+            int diffCol = findCol(header, "难度", "difficulty");
+            int mustDoCol = findCol(header, "是否押题", "isMustDo");
+            int aCol = findCol(header, "A", "选项A");
+            int bCol = findCol(header, "B", "选项B");
+            int cCol = findCol(header, "C", "选项C");
+            int dCol = findCol(header, "D", "选项D");
+            int eCol = findCol(header, "E", "选项E");
+            int fCol = findCol(header, "F", "选项F");
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+                try {
+                    String content = cell(row, contentCol);
+                    String answer = cell(row, answerCol);
+                    if ((content == null || content.isBlank()) && (answer == null || answer.isBlank())) continue;
+                    if (content == null || content.isBlank()) throw new IllegalArgumentException("题目为空");
+                    if (answer == null || answer.isBlank()) throw new IllegalArgumentException("答案为空");
+                    Long chapterId = longOrDefault(cell(row, chapterCol), defaultChapterId);
+                    if (chapterId == null) throw new IllegalArgumentException("章节为空");
+                    String optionsText = buildOptionsText(row, optionCol, aCol, bCol, cCol, dCol, eCol, fCol);
+                    if (optionsText == null || optionsText.isBlank()) throw new IllegalArgumentException("选项为空");
+                    Integer difficulty = intOrDefault(cell(row, diffCol), 1);
+                    Integer isMustDo = intOrDefault(cell(row, mustDoCol), 0);
+                    String analysis = cell(row, analysisCol);
+
+                    List<Map<String, Object>> exists = adminMapper.findQuestionByUnique(subjectId, chapterId, content.trim());
+                    if (exists.isEmpty()) {
+                        adminMapper.insertQuestion(courseId, subjectId, chapterId, content.trim(), optionsText, answer.trim(), analysis, difficulty, 1, isMustDo);
+                        insert++;
+                    } else if (updateMode) {
+                        Long id = longVal(exists.get(0).get("id"));
+                        adminMapper.updateQuestion(id, courseId, subjectId, chapterId, content.trim(), optionsText, answer.trim(), analysis, difficulty, 1, isMustDo);
+                        update++;
+                    } else {
+                        skip++;
+                    }
+                } catch (Exception ex) {
+                    fail++;
+                    errors.add("第" + (i + 1) + "行:" + ex.getMessage());
+                }
+            }
+        } catch (Exception ex) {
+            throw new IllegalStateException("导入失败:" + ex.getMessage());
+        }
+        String detail = errors.isEmpty() ? "" : "；错误样例：" + String.join(" | ", errors.stream().limit(10).toList());
+        return "导入完成：新增" + insert + "，更新" + update + "，跳过" + skip + "，失败" + fail + detail;
+    }
+
+    @Override
+    public String exportQuestionsCsv(Long subjectId, Integer difficulty, Integer status, String keyword) {
+        List<Map<String, Object>> list = listQuestions(subjectId, difficulty, status, keyword);
+        StringBuilder sb = new StringBuilder("id,subjectId,chapterId,difficulty,status,isMustDo,content\n");
+        for (Map<String, Object> row : list) {
+            sb.append(row.get("id")).append(",")
+                    .append(row.get("subjectId")).append(",")
+                    .append(row.get("chapterId")).append(",")
+                    .append(row.get("difficulty")).append(",")
+                    .append(row.get("status")).append(",")
+                    .append(row.get("isMustDo")).append(",")
+                    .append('"').append(String.valueOf(row.get("content")).replace("\"", "\"\"")).append('"')
+                    .append("\n");
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public List<Map<String, Object>> listRegisterUsers(String keyword, String memberType) {
+        return adminMapper.listRegisterUsers(keyword, memberType);
+    }
+
+    @Override
+    public String exportRegisterUsersCsv(String keyword, String memberType) {
+        List<Map<String, Object>> list = listRegisterUsers(keyword, memberType);
+        StringBuilder sb = new StringBuilder("id,nickname,openid,phone,memberType,memberExpireAt,trialCount,dailyLimit\n");
+        for (Map<String, Object> row : list) {
+            sb.append(row.get("id")).append(",")
+                    .append(row.get("nickname")).append(",")
+                    .append(row.get("openid")).append(",")
+                    .append(row.get("phone")).append(",")
+                    .append(row.get("memberType")).append(",")
+                    .append(row.get("memberExpireAt")).append(",")
+                    .append(row.get("trialCount")).append(",")
+                    .append(row.get("dailyLimit")).append("\n");
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public void renewUser(Long id, String expireAt) {
+        adminMapper.renewUser(id, expireAt);
+    }
+
+    @Override
+    public void deleteUser(Long id) {
+        adminMapper.deleteUser(id);
+    }
+
+    @Override
+    public List<Map<String, Object>> listLearningUsers(Long subjectId, String status) {
+        return adminMapper.listLearningUsers(subjectId, status);
+    }
+
+    @Override
+    public String exportLearningUsersCsv(Long subjectId, String status) {
+        List<Map<String, Object>> list = listLearningUsers(subjectId, status);
+        StringBuilder sb = new StringBuilder("userId,nickname,subjectName,examDate,progressRate,predictedScore,predictedStatus,bestMockScore\n");
+        for (Map<String, Object> row : list) {
+            sb.append(row.get("userId")).append(",")
+                    .append(row.get("nickname")).append(",")
+                    .append(row.get("subjectName")).append(",")
+                    .append(row.get("examDate")).append(",")
+                    .append(row.get("progressRate")).append(",")
+                    .append(row.get("predictedScore")).append(",")
+                    .append(row.get("predictedStatus")).append(",")
+                    .append(row.get("bestMockScore")).append("\n");
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public Map<String, Object> learningReport(Long userId) {
+        Map<String, Object> report = new HashMap<>(adminMapper.learningReport(userId));
+        report.put("weakPoints", List.of("风险管理", "保险合同免责", "健康险理赔流程"));
+        report.put("recommendation", "优先刷高错题并开启冲刺模式");
+        return report;
+    }
+
+    @Override
+    public void resetLearning(Long userId) {
+        adminMapper.resetLearning(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> listActivities(String type, String status) {
+        return adminMapper.listActivities(type, status);
+    }
+
+    @Override
+    public void saveActivity(Map<String, Object> body) {
+        adminMapper.insertActivity(
+                str(body.get("name")),
+                str(body.get("type")),
+                strOrDefault(body.get("status"), "draft"),
+                str(body.get("startTime")),
+                str(body.get("endTime")),
+                str(body.get("configText"))
+        );
+    }
+
+    @Override
+    public void updateActivity(Long id, Map<String, Object> body) {
+        adminMapper.updateActivity(
+                id,
+                str(body.get("name")),
+                str(body.get("type")),
+                strOrDefault(body.get("status"), "draft"),
+                str(body.get("startTime")),
+                str(body.get("endTime")),
+                str(body.get("configText"))
+        );
+    }
+
+    @Override
+    public Map<String, Object> activityStats() {
+        List<Map<String, Object>> activities = adminMapper.listActivities(null, null);
+        int totalParticipants = activities.stream().mapToInt(a -> intVal(a.get("participants"), 0)).sum();
+        List<Map<String, Object>> logs = adminMapper.activityLogs(null);
+        long coupons = logs.stream().filter(l -> "coupon_send".equals(String.valueOf(l.get("eventName")))).count();
+        long converts = logs.stream().filter(l -> "success".equals(String.valueOf(l.get("status")))).count();
+        double rate = logs.isEmpty() ? 0D : (converts * 100.0 / logs.size());
+        return Map.of(
+                "totalParticipants", totalParticipants,
+                "newUsers", converts,
+                "couponCount", coupons,
+                "conversionRate", String.format("%.2f%%", rate)
+        );
+    }
+
+    @Override
+    public List<Map<String, Object>> activityLogs(Long activityId) {
+        return adminMapper.activityLogs(activityId);
+    }
+
+    @Override
+    public String exportActivityLogsCsv(Long activityId) {
+        List<Map<String, Object>> list = activityLogs(activityId);
+        StringBuilder sb = new StringBuilder("id,activityId,eventTime,promoter,targetUser,eventName,status,reward\n");
+        for (Map<String, Object> row : list) {
+            sb.append(row.get("id")).append(",")
+                    .append(row.get("activityId")).append(",")
+                    .append(row.get("eventTime")).append(",")
+                    .append(row.get("promoter")).append(",")
+                    .append(row.get("targetUser")).append(",")
+                    .append(row.get("eventName")).append(",")
+                    .append(row.get("status")).append(",")
+                    .append(row.get("reward")).append("\n");
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public String distributeCoupon(Long activityId, Integer count) {
+        adminMapper.increaseActivityParticipants(activityId, count);
+        adminMapper.addActivityLog(
+                activityId,
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                "系统",
+                "批量用户",
+                "coupon_send",
+                "success",
+                count + "张"
+        );
+        return "发券成功，共发放 " + count + " 张";
+    }
+
+    private Map<String, Integer> parseHeader(Row row) {
+        Map<String, Integer> map = new HashMap<>();
+        for (int i = 0; i < row.getLastCellNum(); i++) {
+            String v = cell(row, i);
+            if (v != null && !v.isBlank()) map.put(v.trim(), i);
+        }
+        return map;
+    }
+
+    private int mustCol(Map<String, Integer> map, String... keys) {
+        int c = findCol(map, keys);
+        if (c < 0) throw new IllegalArgumentException("缺少列：" + Arrays.toString(keys));
+        return c;
+    }
+
+    private int findCol(Map<String, Integer> map, String... keys) {
+        for (String key : keys) {
+            if (map.containsKey(key)) return map.get(key);
+        }
+        return -1;
+    }
+
+    private String cell(Row row, int col) {
+        if (col < 0) return null;
+        if (row.getCell(col) == null) return null;
+        row.getCell(col).setCellType(org.apache.poi.ss.usermodel.CellType.STRING);
+        String v = row.getCell(col).getStringCellValue();
+        return v == null ? null : v.trim();
+    }
+
+    private String buildOptionsText(Row row, int optionCol, int aCol, int bCol, int cCol, int dCol, int eCol, int fCol) {
+        String option = cell(row, optionCol);
+        if (option != null && !option.isBlank()) return option;
+        Map<String, String> opts = new LinkedHashMap<>();
+        putOpt(opts, "A", cell(row, aCol));
+        putOpt(opts, "B", cell(row, bCol));
+        putOpt(opts, "C", cell(row, cCol));
+        putOpt(opts, "D", cell(row, dCol));
+        putOpt(opts, "E", cell(row, eCol));
+        putOpt(opts, "F", cell(row, fCol));
+        if (opts.isEmpty()) return null;
+        List<Map<String, String>> arr = new ArrayList<>();
+        opts.forEach((k, v) -> arr.add(Map.of("label", k, "content", v)));
+        return arr.toString();
+    }
+
+    private void putOpt(Map<String, String> opts, String key, String val) {
+        if (val != null && !val.isBlank()) opts.put(key, val);
+    }
+
+    private String str(Object o) {
+        return o == null ? null : String.valueOf(o);
+    }
+
+    private String strOrDefault(Object o, String d) {
+        String v = str(o);
+        return v == null || v.isBlank() ? d : v;
+    }
+
+    private Integer intVal(Object o, Integer d) {
+        if (o == null) return d;
+        try {
+            return Integer.parseInt(String.valueOf(o));
+        } catch (Exception e) {
+            return d;
+        }
+    }
+
+    private Integer intOrDefault(String o, Integer d) {
+        if (o == null || o.isBlank()) return d;
+        try {
+            return Integer.parseInt(o);
+        } catch (Exception e) {
+            return d;
+        }
+    }
+
+    private Long longVal(Object o) {
+        if (o == null) return null;
+        return Long.parseLong(String.valueOf(o));
+    }
+
+    private Long longOrDefault(String o, Long d) {
+        if (o == null || o.isBlank()) return d;
+        return Long.parseLong(o);
+    }
+
+    private Double dblVal(Object o, Double d) {
+        if (o == null) return d;
+        try {
+            return Double.parseDouble(String.valueOf(o));
+        } catch (Exception e) {
+            return d;
+        }
+    }
+}

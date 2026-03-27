@@ -1,0 +1,46 @@
+{
+    "common": {
+        "globalRules": {
+            "desc": "全局配置项，dailyExamLimit-每天模考限额，默认为20次，-1表示无限制，0表示禁入",
+            "dailyExamLimit": 20
+        },
+        "rechargePage": {
+            "headerTitle": "会员充值",
+            "memberStatus": "未开通",
+            "memberStatusBound": "已绑定",
+            "pageTitle": "选择会员套餐",
+            "pageDesc": "解锁全部高级功能，助您轻松签单",            
+            "benefitTitle": "会员尊享权益",
+            "benefitList": "✓ 无限次制作高级计划书<br>✓ 解锁全部保险公司产品库<br>✓ 专属VIP客服支持",
+            "btnSubmit": "立即充值 ¥299",
+            "agreement": "充值即表示同意《会员协议》和《隐私政策》"
+        },
+        "modals": {
+            "login": {
+                "title": "登录账号",
+                "desc": "为了同步您的学习进度<br>请先登录您的账号",
+                "btnText": "一键快捷登录",
+                "icon": "https://yuyukid.com/images/wechat.png"
+            },
+            "upgrade": {
+                "title": "升级高级会员",
+                "desc": "试用次数已耗尽<br>升级解锁更多高级权益",
+                "features": [
+                    { 
+                      "icon": "https://yuyukid.com/images/diamond.png", 
+                        "text": "解锁全部在线学习功能" 
+                    },
+                    { 
+                      "icon": "https://yuyukid.com/images/check_circle.png", 
+                        "text": "无限次使用智能学习系统" 
+                    },
+                    { 
+                      "icon": "https://yuyukid.com/images/share.png", 
+                        "text": "专属VIP助教在线答疑" 
+                    }
+                ],
+                "btnText": "立即升级"
+            }
+        }
+    }
+}

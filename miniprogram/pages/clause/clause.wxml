@@ -1,0 +1,4 @@
+<!--pages/clause/clause.wxml-->
+<view style="width: 100%;height: 100%;">
+  <web-view src="{{url}}"></web-view>
+</view>

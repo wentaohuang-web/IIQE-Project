@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserRecordMapper">
+
+    <resultMap id="UserRecordResult" type="com.ruoyi.system.domain.UserRecord">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="subjectId" column="subject_id"/>
+        <result property="chapterId" column="chapter_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="userAnswer" column="user_answer"/>
+        <result property="isCorrect" column="is_correct"/>
+        <result property="durationMs" column="duration_ms"/>
+        <result property="mode" column="mode"/>
+        <result property="intervalDays" column="interval_days"/>
+        <result property="nextReview" column="next_review"/>
+        <result property="lapses" column="lapses"/>
+        <result property="isMastered" column="is_mastered"/>
+        <result property="learningStep" column="learning_step"/>
+        <result property="scheduleVersion" column="schedule_version"/>
+        <result property="isArchived" column="is_archived"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectByUserAndQuestion" resultMap="UserRecordResult">
+        SELECT * FROM sys_user_record
+        WHERE user_id = #{userId} AND question_id = #{questionId} AND is_archived = 0
+        LIMIT 1
+    </select>
+
+    <!-- P1: 批量查询用户对多道题的记录 (消除 N+1) -->
+    <select id="selectByUserAndQuestionIds" resultMap="UserRecordResult">
+        SELECT * FROM sys_user_record
+        WHERE user_id = #{userId}
+          AND is_archived = 0
+          AND question_id IN <foreach collection="questionIds" item="qid" open="(" separator="," close=")">#{qid}</foreach>
+    </select>
+
+    <select id="selectByUserAndSubjectAndQuestion" resultMap="UserRecordResult">
+        SELECT * FROM sys_user_record
+        WHERE user_id = #{userId} AND subject_id = #{subjectId} AND question_id = #{questionId}
+          AND is_archived = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insertRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user_record(user_id, question_id, subject_id, chapter_id, course_id,
+                                     user_answer, is_correct, duration_ms, mode,
+                                     interval_days, next_review, lapses, is_mastered, learning_step,
+                                     schedule_version)
+        VALUES(#{userId}, #{questionId}, #{subjectId}, #{chapterId}, #{courseId},
+               #{userAnswer}, #{isCorrect}, #{durationMs}, #{mode},
+               #{intervalDays}, #{nextReview}, #{lapses}, #{isMastered}, #{learningStep},
+               #{scheduleVersion})
+    </insert>
+
+    <update id="updateRecord">
+        UPDATE sys_user_record
+        SET user_answer = #{userAnswer},
+            is_correct = #{isCorrect},
+            duration_ms = #{durationMs},
+            mode = #{mode},
+            interval_days = #{intervalDays},
+            next_review = #{nextReview},
+            lapses = #{lapses},
+            is_mastered = #{isMastered},
+            learning_step = #{learningStep},
+            update_time = current_timestamp
+        WHERE id = #{id}
+    </update>
+
+    <!-- 待复习题目: next_review <= now, 未掌握, 非纠错中(step=0) 优先推高难度 -->
+    <select id="selectReviewQuestionIds" resultType="java.lang.Long">
+        SELECT r.question_id FROM sys_user_record r
+        INNER JOIN sys_question q ON q.id = r.question_id
+        WHERE r.user_id = #{userId}
+          AND r.subject_id = #{subjectId}
+          AND r.is_archived = 0
+          AND r.next_review &lt;= #{now}
+          AND r.is_mastered = 0
+          AND q.status = 1
+        <if test="excludeIds != null and excludeIds.size() > 0">
+          AND r.question_id NOT IN
+          <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">#{eid}</foreach>
+        </if>
+        ORDER BY r.next_review ASC, q.difficulty DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectDoneQuestionIds" resultType="java.lang.Long">
+        SELECT question_id FROM sys_user_record
+        WHERE user_id = #{userId} AND subject_id = #{subjectId} AND is_archived = 0
+    </select>
+
+    <update id="undoMastered">
+        UPDATE sys_user_record
+        SET is_mastered = 0, learning_step = 0, next_review = #{nextReview},
+            interval_days = 0.25, update_time = current_timestamp
+        WHERE user_id = #{userId} AND question_id = #{questionId}
+    </update>
+
+    <!-- 按章节统计: chapterId, totalQuestions, passedCount -->
+    <select id="selectChapterStats" resultType="java.util.HashMap">
+         SELECT chapter_id AS "chapterId",
+             COUNT(1) AS "totalQuestions",
+             SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS "passedCount"
+        FROM sys_user_record
+        WHERE user_id = #{userId} AND subject_id = #{subjectId} AND is_archived = 0
+        GROUP BY chapter_id
+    </select>
+
+    <!-- 二战复仇者: 历史高错题 -->
+    <select id="selectHardQuestionIds" resultType="java.lang.Long">
+        SELECT question_id FROM sys_user_record
+        WHERE user_id = #{userId} AND subject_id = #{subjectId}
+          AND is_archived = 0
+          AND lapses >= #{minLapses}
+        ORDER BY lapses DESC, update_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <delete id="deleteByUserId">
+        DELETE FROM sys_user_record WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 按用户+科目删除 (考试重置) -->
+    <delete id="deleteByUserAndSubject">
+        DELETE FROM sys_user_record WHERE user_id = #{userId} AND subject_id = #{subjectId}
+    </delete>
+
+    <!-- P1-5: 按用户+科目逻辑归档 (替代物理删除) -->
+    <update id="archiveByUserAndSubject">
+        UPDATE sys_user_record SET is_archived = 1, update_time = current_timestamp
+        WHERE user_id = #{userId} AND subject_id = #{subjectId} AND is_archived = 0
+    </update>
+
+    <!-- 已掌握的题目ID (题库浏览器: mastered) -->
+    <select id="selectMasteredQuestionIds" resultType="java.lang.Long">
+        SELECT question_id FROM sys_user_record
+        WHERE user_id = #{userId} AND subject_id = #{subjectId} AND is_mastered = 1 AND is_archived = 0
+    </select>
+
+    <!-- 学习中但未掌握的题目ID (题库浏览器: learning) -->
+    <select id="selectLearningQuestionIds" resultType="java.lang.Long">
+        SELECT question_id FROM sys_user_record
+        WHERE user_id = #{userId} AND subject_id = #{subjectId} AND is_mastered = 0 AND is_archived = 0
+    </select>
+
+    <!-- 统计待复习题数 (dashboard 用) -->
+    <select id="countDueQuestions" resultType="int">
+        SELECT COUNT(1) FROM sys_user_record
+        WHERE user_id = #{userId}
+          AND subject_id = #{subjectId}
+          AND is_archived = 0
+          AND is_mastered = 0
+          AND next_review &lt;= #{now}
+    </select>
+
+    <!-- B-P1-4: 统计已做题数 (进度率计算用) -->
+    <select id="countDoneQuestions" resultType="int">
+        SELECT COUNT(1) FROM sys_user_record
+        WHERE user_id = #{userId}
+          AND subject_id = #{subjectId}
+          AND is_archived = 0
+    </select>
+
+    <!-- B-AUDIT-1: 检测是否存在归档记录 (判断是否为二战用户) -->
+    <select id="countArchivedRecords" resultType="int">
+        SELECT COUNT(1) FROM sys_user_record
+        WHERE user_id = #{userId}
+          AND subject_id = #{subjectId}
+          AND is_archived = 1
+    </select>
+
+    <select id="selectDailyActivity" resultType="java.util.HashMap">
+         SELECT d.dt AS "statDate",
+             SUM(d.new_count) AS "newCount",
+             SUM(d.review_count) AS "reviewCount"
+        FROM (
+            SELECT CAST(create_time AS DATE) AS dt,
+                   COUNT(1) AS new_count,
+                   0 AS review_count
+            FROM sys_user_record
+            WHERE user_id = #{userId}
+              AND subject_id = #{subjectId}
+              AND is_archived = 0
+              AND CAST(create_time AS DATE) BETWEEN #{startDate} AND #{endDate}
+            GROUP BY CAST(create_time AS DATE)
+            UNION ALL
+            SELECT CAST(update_time AS DATE) AS dt,
+                   0 AS new_count,
+                   COUNT(1) AS review_count
+            FROM sys_user_record
+            WHERE user_id = #{userId}
+              AND subject_id = #{subjectId}
+              AND is_archived = 0
+              AND update_time IS NOT NULL
+              AND CAST(update_time AS DATE) BETWEEN #{startDate} AND #{endDate}
+              AND CAST(update_time AS DATE) &gt; CAST(create_time AS DATE)
+            GROUP BY CAST(update_time AS DATE)
+        ) d
+        GROUP BY d.dt
+        ORDER BY d.dt ASC
+    </select>
+
+</mapper>

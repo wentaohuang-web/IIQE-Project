@@ -1,0 +1,99 @@
+<view class="app-container">
+  
+  <!-- 顶部统计数据区域 -->
+  <view class="stats-container">
+    <view class="stat-item">
+      <view class="stat-num">{{stats.totalCoupons || 0}}</view>
+      <view class="stat-label">拥有分享券</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <view class="stat-num">{{stats.usedCount || 0}}</view>
+      <view class="stat-label">好友已核销</view>
+    </view>
+  </view>
+
+  <!-- 顶部 Tab 切换 -->
+  <view class="tabs-header">
+    <view class="tab-item {{activeTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">
+      <text>我的分享券</text>
+      <view class="tab-line" wx:if="{{activeTab === 0}}"></view>
+    </view>
+    <view class="tab-item {{activeTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">
+      <text>好友使用记录</text>
+      <view class="tab-line" wx:if="{{activeTab === 1}}"></view>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content-swiper" style="display: block;">
+    
+    <!-- Tab 0: 我的分享券列表 -->
+    <view class="tab-content" wx:if="{{activeTab === 0}}">
+      <view class="coupon-list" wx:if="{{groupedCoupons.length > 0}}">
+        <view class="coupon-card" wx:for="{{groupedCoupons}}" wx:key="name" wx:for-index="idx">
+          
+          <!-- 卡片主体信息 (点击展开/收起券码列表) -->
+          <view class="coupon-main" bindtap="toggleExpand" data-index="{{idx}}">
+            <!-- 优惠券左侧：面值与类型 -->
+            <view class="coupon-left {{item.type === 'FREE' ? 'bg-free' : 'bg-discount'}}">
+              <view class="coupon-value">{{item.value}}</view>
+              <view class="coupon-type">{{item.type === 'FREE' ? '免费券' : '折扣券'}}</view>
+            </view>
+            <!-- 优惠券中间：名称与描述 -->
+            <view class="coupon-middle">
+              <view class="coupon-name">{{item.name}}</view>
+              <view class="coupon-desc">{{item.desc}}</view>
+              <view class="coupon-expiry">有效期至: {{item.expiry}}</view>
+            </view>
+            <!-- 优惠券右侧：数量与展开图标 -->
+            <view class="coupon-right">
+              <view class="coupon-count">共 {{item.count}} 张</view>
+              <view class="expand-icon {{item.expanded ? 'expanded' : ''}}">▼</view>
+            </view>
+          </view>
+
+          <!-- 券码列表 (展开/收起) -->
+          <view class="coupon-codes" wx:if="{{item.expanded}}">
+            <view class="code-item" wx:for="{{item.codes}}" wx:key="*this" wx:for-item="code">
+              <text class="code-text">{{code}}</text>
+              <view class="btn-copy-small" catchtap="copyCode" data-code="{{code}}">复制</view>
+            </view>
+          </view>
+
+        </view>
+      </view>
+      <!-- 无分享券时的空状态提示 -->
+      <view wx:else class="empty-tip">暂无可用分享券</view>
+    </view>
+
+    <!-- Tab 1: 好友核销记录 -->
+    <view class="tab-content" wx:if="{{activeTab === 1}}">
+      <view class="record-list" wx:if="{{usedRecords.length > 0}}">
+        <view class="record-item" wx:for="{{usedRecords}}" wx:key="id">
+          <!-- 好友头像 -->
+          <image class="user-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+          <!-- 核销详情 -->
+          <view class="record-info">
+            <view class="user-row">
+              <view class="user-name-group">
+                <text class="user-name">{{item.userName}}</text>
+                <text class="user-phone" wx:if="{{item.phone}}">{{item.phone}}</text>
+              </view>
+              <text class="time">{{item.useTime}}</text>
+            </view>
+            <view class="use-detail">使用了 <text class="highlight">{{item.couponName}}</text></view>
+            <view class="use-code-row">
+              <view class="use-code">券码: {{item.couponCode}}</view>
+              <view class="btn-view-report" catchtap="goToReport" data-userid="{{item.userId}}">查看学习报告 ></view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- 无核销记录时的空状态提示 -->
+      <view wx:else class="empty-tip">暂无好友使用记录</view>
+    </view>
+
+  </view>
+
+</view>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserFavoriteMapper">
+
+    <resultMap id="FavoriteResult" type="com.ruoyi.system.domain.UserFavorite">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="nickname" column="nickname"/>
+        <result property="questionContent" column="question_content"/>
+    </resultMap>
+
+    <select id="selectByUserAndQuestion" resultMap="FavoriteResult">
+        SELECT * FROM sys_user_favorite
+        WHERE user_id = #{userId} AND question_id = #{questionId}
+    </select>
+
+    <insert id="insertFavorite">
+        INSERT INTO sys_user_favorite(user_id, question_id) VALUES(#{userId}, #{questionId})
+    </insert>
+
+    <delete id="deleteFavorite">
+        DELETE FROM sys_user_favorite WHERE user_id = #{userId} AND question_id = #{questionId}
+    </delete>
+
+    <select id="selectFavoriteList" resultMap="FavoriteResult">
+        SELECT f.*, q.content AS question_content
+        FROM sys_user_favorite f
+        LEFT JOIN sys_question q ON q.id = f.question_id
+        WHERE f.user_id = #{userId}
+        <if test="subjectId != null">AND q.subject_id = #{subjectId}</if>
+        ORDER BY f.create_time DESC
+    </select>
+
+</mapper>

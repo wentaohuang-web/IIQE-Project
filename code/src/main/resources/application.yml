@@ -1,0 +1,81 @@
+server:
+  port: 8088
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:iiqe;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.ruoyi.system.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    root: info
+    com.ruoyi.system.mapper: debug
+
+# design.md §2.8: 算法参数配置中心
+custom:
+  study:
+    spaced-repetition:
+      multiplier-min: 0.9
+      multiplier-max: 1.5
+      duration-fast-ms: 10000
+      duration-slow-ms: 60000
+      base-multiplier: 1.2
+    prediction:
+      max-delta-per-submit: 2.0
+      min-sample-size: 5
+    anti-cheat:
+      enabled: true
+      group-ratio: 10
+      speed-anomaly-ratio: 0.2
+      ema-alpha: 0.2
+      subject-whitelist:
+        - p1
+        - p3
+      subject-rules: {}
+      user-rules: {}
+    scope:
+      target-total: 1000
+      retake-quota: 100
+      error-pool-quota: 400
+      new-pool-quota: 300
+      fallback-ttl-hours: 24
+      extra-ttl-days: 3
+    batch:
+      default-size: 20
+      review-count: 10
+      new-count: 5
+  exam:
+    bloom-filter:
+      capacity: 3000
+      error-rate: 0.01

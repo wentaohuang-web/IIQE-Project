@@ -1,0 +1,67 @@
+{
+  "images": {
+    "settings": "https://yuyukid.com/images/settings.png",
+    "defaultAvatar": "https://yuyukid.com/images/default-avatar.jpg",
+    "crown": "https://yuyukid.com/images/crown.png",
+    "arrowRight": "https://yuyukid.com/images/arrow_right.png"
+  },
+  "vipCardConfig": {
+    "title": "A+ 高级会员",
+    "btnText": "立即续费",
+    "statusActive": "生效中",
+    "statusInactive": "未开通",
+    "expiryPrefix": "有效期至："
+  },  
+  "rechargeText": {
+    "memberStatus": "尊享会员",
+    "memberStatusBound": "已激活"
+  },
+  "inviteConfig": {
+    "title": "邀请好友 送一年高级会员",
+    "btnText": "邀请好友 送一年高级会员",
+    "link": "/pages/invite/invite",
+    "bgGradient": "linear-gradient(90deg, #FF6B6B 0%, #FF8E53 100%)",
+    "icon": "https://yuyukid.com/images/gift_white.png"
+  },
+  "menuList": [
+    
+    {
+      "text": "学习诊断",
+      "link": "/pages/report/report",
+      "icon": "https://yuyukid.com/images/dollar.png",
+      "arrow": true
+    },
+    {
+      "text": "充值记录",
+      "link": "/pages/recharge_record/recharge_record",
+      "icon": "https://yuyukid.com/images/dollar.png",
+      "arrow": true
+    },
+    {
+      "text": "推广中心",
+      "link": "/pages/promotion/promotion",
+      "icon": "https://yuyukid.com/images/gift.png",
+      "arrow": true,
+      "role": "promoter"
+    },
+    {
+      "text": "隐私条款",
+      "link": "/pages/clause/clause?code=ystk.html",
+      "icon": "https://yuyukid.com/images/shield.png",
+      "arrow": true
+    },
+    {
+      "text": "帮助与反馈",
+      "link": "/pages/feedback/feedback",
+      "icon": "https://yuyukid.com/images/help.png",
+      "arrow": true
+    },    
+    {
+      "text": "关于IIQE千题刷",
+      "link": "/pages/about/about",
+      "icon": "https://yuyukid.com/images/info_circle.png",
+      "arrow": true
+    }
+  ],
+  "logoutText": "退出登录"
+}

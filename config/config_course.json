@@ -1,0 +1,49 @@
+{
+  "features": [
+    { "id": 1, "name": "全真模考", "icon": "📝", "badge": "HOT", "badgeType": "red", "action": "goToMockExam" },
+    { "id": 2, "name": "错题集", "icon": "📚", "badge": "", "badgeType": "", "action": "goToMistakes" },
+    { "id": 3, "name": "收藏夹", "icon": "⭐", "badge": "", "badgeType": "", "action": "goToFavorites" },
+    { "id": 4, "name": "题库浏览", "icon": "🔍", "badge": "", "badgeType": "", "action": "goToExplorer" }
+  ],
+  "resources": [
+    { "id": 1, "name": "考试范围", "icon": "📄", "bgColor": "bg-blue", "action": "openSyllabus" },
+    { "id": 2, "name": "官方教材", "icon": "📘", "bgColor": "bg-green", "action": "openTextbook" },
+    { "id": 3, "name": "课程讲义", "icon": "📝", "bgColor": "bg-orange", "action": "openNotes" },
+    { "id": 4, "name": "最新考期", "icon": "📅", "bgColor": "bg-purple", "action": "checkExamDate" }
+  ],
+  "texts": {
+    "retakeBanner": "⚠️ 考试已结束？点击开启新一轮备考",
+    "editDateBtn": "修改考期",
+    "countdownPrefix": "距离考试还有",
+    "countdownSuffix": "天",
+    "progressPrefix": "已掌握",
+    "progressSuffix": "题",
+    "scoreTitle": "实时预测分",
+    "scoreUnit": "分",
+    "planTitle": "今日任务",
+    "planDue": "待复习 (Due)",
+    "planNew": "新题配额 (New)",
+    "planUnit": "题",
+    "studyBtn": "智能刷题",
+    "coreFeaturesTitle": "核心功能",
+    "resourcesTitle": "备考资料"
+  },
+  "calendarTexts": {
+    "modalTitleEdit": "修改考期",
+    "modalTitleView": "最新考期",
+    "legendComputer": "机考",
+    "legendWritten": "笔试",
+    "legendBoth": "两种都有",
+    "confirmBtn": "确认修改",
+    "selectedDatePrefix": "选定日期：",
+    "noDateSelected": "请选择",
+    "govArrangement": "该日官方安排:",
+    "typeComputer": "机考 (Computer Exam)",
+    "typeWritten": "笔试 (Written Exam)",
+    "noExamViewDetail": "该日期暂无官方考试安排",
+    "noExamViewDefault": "请选择日期查看安排",
+    "noExamEditDetail": "该日期暂无官方考试安排，确认为自选日期？",
+    "noExamEditDefault": "请在日历上选择您的考试日期",
+    "disclaimer": "温馨提示：考位随报名人数动态变动，报满即止。本考期表仅供参考，实际可报名额请以官方公布为准。"
+  }
+}

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - IIQE千题刷后台管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/ruoyi.css">
+    <script src="js/api.js"></script>
+    <!-- 引入 ECharts 用于渲染学习诊断图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body class="bg-[#f0f2f5] overflow-hidden text-[14px]">
+<div class="flex h-screen w-full">
+    
+    <!-- Sidebar -->
+    <script src="js/sidebar.js"></script>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f3f4f7]">
+        <!-- Header -->
+        <header class="h-[50px] bg-white shadow-[0_1px_4px_rgba(0,21,41,0.08)] flex justify-between px-4 z-10 shrink-0">
+            <div class="flex items-center">
+                <div class="cursor-pointer text-[#5a5e66] hover:bg-[#f9f9f9] p-2 text-[20px] rounded"><i class="fas fa-outdent"></i></div>
+                <div class="ml-4 text-[14px]">
+                    <span class="text-[#97a8be]">首页 /</span> <span class="text-[#303133]">用户管理</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 pr-2">
+                <div class="flex items-center cursor-pointer ml-2">
+                    <img alt="Admin Avatar" src="https://ui-avatars.com/api/?name=Admin&background=1890ff&color=fff" class="w-[40px] h-[40px] rounded-[10px]">
+                </div>
+            </div>
+        </header>
+
+        <!-- Tags View -->
+        <div class="h-[34px] flex items-center bg-white border-b border-[#d8dce5] shadow-[0_1px_3px_0_rgba(0,0,0,0.12)] px-4 space-x-1(shrink-0 overflow-x-auto text-[12px]">
+            <a href="index_admin.html" class="inline-flex items-center px-3 py-1 bg-white text-[#495060] border border-[#d8dce5] rounded-sm hover:bg-[#f2f2f2]">首页</a>
+            <a href="user_admin.html" class="inline-flex items-center px-3 py-1 bg-[#42b983] text-white border border-[#42b983] rounded-sm">
+                <span class="w-2 h-2 rounded-full bg-white mr-2"></span> 用户管理
+                <i class="fas fa-times ml-2 text-[10px] hover:bg-white hover:text-[#42b983] rounded-full p-[2px]"></i>
+            </a>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-[20px]">
+            
+            <!-- Tabs -->
+            <div class="bg-white rounded-[4px] shadow-sm mb-[15px] border border-[#ebeef5] px-2">
+                <div class="flex text-[14px]">
+                    <div id="tab-register" class="px-4 py-3 border-b-2 border-[#1890ff] text-[#1890ff] font-medium cursor-pointer" onclick="switchTab('register')">用户注册管理</div>
+                    <div id="tab-learning" class="px-4 py-3 border-b-2 border-transparent text-[#606266] hover:text-[#1890ff] cursor-pointer" onclick="switchTab('learning')">用户学习管理</div>
+                </div>
+            </div>
+
+            <!-- ================== 注册管理区域 ================== -->
+            <div id="pane-register" class="block">
+                <!-- Search Form -->
+                <div class="bg-white rounded-[4px] shadow-sm p-[20px] mb-[15px] border border-[#ebeef5]">
+                    <form class="flex flex-wrap gap-x-6 gap-y-4 items-center">
+                        <div class="flex items-center">
+                            <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">用户昵称</label>
+                            <input id="regKeyword" aria-label="用户昵称" class="el-input__inner w-[200px]" placeholder="昵称 / OpenID" type="text">
+                        </div>
+                        <div class="flex items-center">
+                            <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">手机号</label>
+                            <input aria-label="手机号" class="el-input__inner w-[160px]" placeholder="绑定/常用手机" type="text">
+                        </div>
+                        <div class="flex items-center">
+                            <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">会员类型</label>
+                            <select id="regMemberType" aria-label="会员类型" class="el-input__inner w-[120px]">
+                                <option value="">所有</option>
+                                <option value="vip">正式会员</option>
+                                <option value="trial">试里用户</option>
+                                <option value="expired">已过期</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">注册时间</label>
+                            <input aria-label="开始时间" class="el-input__inner w-[130px] text-center" placeholder="开始日期" type="text">
+                            <span class="mx-2 text-[#909399]">-</span>
+                            <input aria-label="结束时间" class="el-input__inner w-[130px] text-center" placeholder="结束日期" type="text">
+                        </div>
+                        <div class="ml-4">
+                            <button id="btnSearchRegister" type="button" class="el-button el-button--primary"><i class="fas fa-search mr-1"></i>搜索</button>
+                            <button id="btnResetRegister" type="button" class="el-button"><i class="fas fa-sync-alt mr-1"></i>重置</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Table Container -->
+                <div class="bg-white rounded-[4px] shadow-sm p-[20px] border border-[#ebeef5]">
+                    <!-- Toolbar -->
+                    <div class="flex space-x-2 mb-4">
+                        <button class="el-button el-button--danger" disabled><i class="fas fa-trash-alt mr-1"></i> 删除</button>
+                        <button id="btnExportRegister" class="el-button el-button--warning"><i class="fas fa-download mr-1"></i> 导出数据</button>
+                    </div>
+
+                    <!-- Table -->
+                    <table class="w-full text-left el-table">
+                        <thead>
+                            <tr>
+                                <th class="pl-[10px] w-10"><input type="checkbox" aria-label="全选" class="cursor-pointer"></th>
+                                <th class="w-[18%]">会员信息</th>
+                                <th class="w-[12%]">绑定/常用手机</th>
+                                <th class="w-[12%]">邮箱</th>
+                                <th class="w-[18%]">会员有效期 & 权益</th>
+                                <th class="w-[10%] text-center">试用 / 上限</th>
+                                <th class="w-[12%] text-center">注册时间</th>
+                                <th class="text-center w-[12%]">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registerTableBody">
+                            <tr>
+                                <td class="pl-[10px]"><input type="checkbox" aria-label="选择" class="cursor-pointer"></td>
+                                <td class="flex items-center py-4">
+                                    <div class="relative">
+                                        <img src="https://ui-avatars.com/api/?name=W&background=eef1f6&color=409eff" alt="Avatar" class="w-[40px] h-[40px] rounded-[6px] mr-3">
+                                        <div class="absolute -bottom-1 -right-1 bg-[#1890ff] text-white text-[10px] px-1 rounded border border-white">VIP</div>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-[#303133]">WeChatUser001</div>
+                                        <div class="text-[12px] text-[#909399] mt-0.5"><i class="fab fa-weixin text-[#28C445] mr-1"></i>o3_xyz123abc</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex flex-col space-y-1">
+                                        <div class="flex items-start" title="微信绑定手机">
+                                            <span class="inline-block w-[18px] text-[#409eff] mt-0.5"><i class="fas fa-link text-[12px]"></i></span>
+                                            <span class="text-[13px] text-[#303133] font-medium">15017978300</span>
+                                        </div>
+                                        <div class="flex items-start" title="常用手机">
+                                            <span class="inline-block w-[18px] text-[#909399] mt-0.5"><i class="fas fa-mobile-alt text-[12px]"></i></span>
+                                            <span class="text-[13px] text-[#606266]">13812345678</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-[13px] text-[#606266] break-all">user001@example.com</div>
+                                </td>
+                                <td>
+                                    <div class="text-[#67c23a] font-medium text-[13px]">2027-03-01 到期</div>
+                                    <div class="text-[12px] text-[#909399] mt-0.5">剩余 365 天</div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="text-[13px] text-[#606266]">已试用 0 次</div>
+                                    <div class="text-[12px] text-[#909399] mt-0.5">每日上限 100 题</div>
+                                </td>
+                                <td class="text-center text-[#606266] text-[13px]">2026-01-10 <br> 10:23:45</td>
+                                <td class="text-center">
+                                    <button class="el-button el-button--text"><i class="fas fa-edit mr-1"></i>修改</button>
+                                    <button class="el-button el-button--text" style="color: #f56c6c;"><i class="fas fa-trash-alt mr-1"></i>删除</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-[10px]"><input type="checkbox" aria-label="选择" class="cursor-pointer"></td>
+                                <td class="flex items-center py-4">
+                                    <div class="relative">
+                                        <img src="https://ui-avatars.com/api/?name=K&background=fef0f0&color=f56c6c" alt="Avatar" class="w-[40px] h-[40px] rounded-[6px] mr-3">
+                                        <div class="absolute -bottom-1 -right-1 bg-[#909399] text-white text-[10px] px-1 rounded border border-white">试用</div>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-[#303133]">Koii_HK</div>
+                                        <div class="text-[12px] text-[#909399] mt-0.5"><i class="fab fa-weixin text-[#28C445] mr-1"></i>o3_qwe987rty</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex flex-col space-y-1">
+                                        <div class="flex items-start" title="微信绑定手机">
+                                            <span class="inline-block w-[18px] text-[#409eff] mt-0.5"><i class="fas fa-link text-[12px]"></i></span>
+                                            <span class="text-[13px] text-[#303133] font-medium">13526886990</span>
+                                        </div>
+                                        <div class="text-[12px] text-[#c0c4cc] ml-[18px]">未填写常用手机</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-[12px] text-[#c0c4cc]">未填写</span>
+                                </td>
+                                <td>
+                                    <div class="text-[#f56c6c] font-medium text-[13px]">已过期 (2026-01-31)</div>
+                                    <button class="mt-1 text-[12px] bg-[#409eff] text-white px-2 py-0.5 rounded hover:bg-[#66b1ff]">手动续期</button>
+                                </td>
+                                <td class="text-center">
+                                    <div class="text-[13px] text-[#606266]">已试用 2 次</div>
+                                    <div class="text-[12px] text-[#909399] mt-0.5">无每日上限</div>
+                                </td>
+                                <td class="text-center text-[#606266] text-[13px]">2026-02-15 <br> 14:20:10</td>
+                                <td class="text-center">
+                                    <button class="el-button el-button--text"><i class="fas fa-edit mr-1"></i>修改</button>
+                                    <button class="el-button el-button--text" style="color: #f56c6c;"><i class="fas fa-trash-alt mr-1"></i>删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination -->
+                    <div class="flex justify-end items-center mt-4 text-[13px] text-[#606266]">
+                        <span class="mr-4">共 2 条</span>
+                        <button aria-label="上一页" class="px-2 py-1 bg-[#f4f4f5] rounded text-[#c0c4cc] mr-1 cursor-not-allowed"><i class="fas fa-angle-left"></i></button>
+                        <button class="px-3 py-1 bg-[#1890ff] text-white rounded mr-1">1</button>
+                        <button aria-label="下一页" class="px-2 py-1 bg-[#f4f4f5] rounded text-[#c0c4cc] cursor-not-allowed"><i class="fas fa-angle-right"></i></button>
+                        <select aria-label="分页数量" class="ml-4 border border-[#dcdfe6] rounded px-2 py-1 bg-white outline-none">
+                            <option>10条/页</option>
+                            <option>20条/页</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================== 学习管理区域 ================== -->
+            <div id="pane-learning" class="hidden">
+                <!-- Search Form -->
+                <div class="bg-white rounded-[4px] shadow-sm p-[20px] mb-[15px] border border-[#ebeef5]">
+                <form class="flex flex-wrap gap-x-6 gap-y-4 items-center">
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">用户昵称</label>
+                        <input id="learningKeyword" aria-label="用户昵称" class="el-input__inner w-[240px]" placeholder="请输入用户昵称 / OpenID" type="text">
+                    </div>
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">备考科目</label>
+                        <select id="learningSubjectId" aria-label="备考科目" class="el-input__inner w-[240px]">
+                            <option value="">所有科目</option>
+                            <option value="1">卷一 (保险原理)</option>
+                            <option value="3">卷三 (长期保险)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center">
+                        <label class="text-[14px] text-[#606266] font-bold mr-3 w-[70px] text-right">预测状态</label>
+                        <select id="learningPredictedStatus" aria-label="预测状态" class="el-input__inner w-[240px]">
+                            <option value="">所有状态</option>
+                            <option value="safe">稳过 (>80分)</option>
+                            <option value="danger">危险 (<65分)</option>
+                        </select>
+                    </div>
+                    <div class="ml-4">
+                        <button id="btnSearchLearning" type="button" class="el-button el-button--primary"><i class="fas fa-search mr-1"></i> 搜索</button>
+                        <button id="btnResetLearning" type="button" class="el-button"><i class="fas fa-sync-alt mr-1"></i> 重置</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Table Container -->
+            <div class="bg-white rounded-[4px] shadow-sm p-[20px] border border-[#ebeef5]">
+                <!-- Toolbar -->
+                <div class="flex space-x-2 mb-4">
+                    <button class="el-button el-button--danger" disabled><i class="fas fa-trash-alt mr-1"></i> 删除</button>
+                    <button id="btnExportLearning" class="el-button el-button--warning"><i class="fas fa-download mr-1"></i> 导出数据</button>
+                </div>
+
+                <!-- Table -->
+                <table class="w-full text-left el-table">
+                    <thead>
+                        <tr>
+                            <th class="pl-[10px] w-12"><input type="checkbox" aria-label="全选" class="cursor-pointer"></th>
+                            <th class="w-3/12">用户信息</th>
+                            <th class="w-2/12">备考科目 & 日期</th>
+                            <th class="w-3/12 text-center">刷题进度 (Scope)</th>
+                            <th class="w-2/12 text-center">系统预测分</th>
+                            <th class="w-2/12 text-center">模考最高</th>
+                            <th class="text-center w-24">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="learningTableBody">
+                        <tr>
+                            <td class="pl-[10px]"><input type="checkbox" aria-label="选择" class="cursor-pointer"></td>
+                            <td class="flex items-center">
+                                <span class="inline-block bg-[#eef1f6] text-[#409eff] rounded-full w-[36px] h-[36px] leading-[36px] text-center font-bold text-[16px] mr-3">W</span>
+                                <div>
+                                    <div class="font-medium text-[#303133]">WeChatUser001</div>
+                                    <div class="text-[12px] text-[#909399] mt-0.5">WX-o3_xyz123abc</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="inline-block px-2 border border-[#409eff] text-[#409eff] rounded text-[12px] bg-[#ecf5ff] mb-1">卷一</span>
+                                <div class="text-[12px] text-[#606266]">2026-03-05 <br>(剩余5天)</div>
+                            </td>
+                            <td class="text-center px-4">
+                                <div class="w-full bg-[#ebeef5] rounded-full h-[6px] mb-1">
+                                    <div class="bg-[#1890ff] h-[6px] rounded-full" style="width: 65%"></div>
+                                </div>
+                                <span class="text-[12px] text-[#909399]">已掌握 650/1000 题</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-block px-2 py-0.5 bg-[#f0f9eb] border border-[#e1f3d8] text-[#67c23a] rounded font-bold text-[13px]">82 分</span>
+                            </td>
+                            <td class="text-center font-medium text-[#606266]">79 分</td>
+                            <td class="text-center">
+                                <button class="el-button el-button--text" onclick="openDetailDrawer()"><i class="fas fa-eye mr-1"></i>详情</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="pl-[10px]"><input type="checkbox" aria-label="选择" class="cursor-pointer"></td>
+                            <td class="flex items-center">
+                                <span class="inline-block bg-[#fef0f0] text-[#f56c6c] rounded-full w-[36px] h-[36px] leading-[36px] text-center font-bold text-[16px] mr-3">H</span>
+                                <div>
+                                    <div class="font-medium text-[#303133]">Hello_HK</div>
+                                    <div class="text-[12px] text-[#909399] mt-0.5">WX-o3_qwe987rty</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="inline-block px-2 border border-[#409eff] text-[#409eff] rounded text-[12px] bg-[#ecf5ff] mb-1">卷三</span>
+                                <div class="text-[12px] text-[#f56c6c] font-bold">2026-03-01 <br>(剩1天!)</div>
+                            </td>
+                            <td class="text-center px-4">
+                                <div class="w-full bg-[#ebeef5] rounded-full h-[6px] mb-1">
+                                    <div class="bg-[#f56c6c] h-[6px] rounded-full" style="width: 25%"></div>
+                                </div>
+                                <span class="text-[12px] text-[#909399]">突击模式 (250/1000)</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-block px-2 py-0.5 bg-[#fef0f0] border border-[#fde2e2] text-[#f56c6c] rounded font-bold text-[13px]">54 分</span>
+                            </td>
+                            <td class="text-center text-[#c0c4cc]">未模考</td>
+                            <td class="text-center">
+                                <button class="el-button el-button--text" style="color: #e6a23c;"><i class="fas fa-history mr-1"></i>重置</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="flex justify-end items-center mt-4 text-[13px] text-[#606266]">
+                    <span class="mr-4">共 2 条</span>
+                    <button aria-label="上一页" class="px-2 py-1 bg-[#f4f4f5] rounded text-[#c0c4cc] mr-1 cursor-not-allowed"><i class="fas fa-angle-left"></i></button>
+                    <button class="px-3 py-1 bg-[#1890ff] text-white rounded mr-1">1</button>
+                    <button aria-label="下一页" class="px-2 py-1 bg-[#f4f4f5] rounded text-[#c0c4cc] cursor-not-allowed"><i class="fas fa-angle-right"></i></button>
+                    <select aria-label="分页数量" class="ml-4 border border-[#dcdfe6] rounded px-2 py-1 bg-white outline-none">
+                        <option>10条/页</option>
+                        <option>20条/页</option>
+                    </select>
+                </div>
+            </div>
+            </div> <!-- End of pane-learning -->
+
+        </main>
+    </div>
+</div>
+
+<!-- 学习情况详情侧边抽屉 (Drawer) -->
+<div id="drawerOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity duration-300 opacity-0" onclick="closeDetailDrawer()"></div>
+<div id="learningDetailDrawer" class="fixed top-0 right-0 w-[850px] max-w-full h-full bg-[#f0f2f5] shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Header -->
+    <div class="h-[55px] bg-white px-5 flex items-center justify-between border-b shadow-sm shrink-0">
+        <div class="flex items-center text-[16px] font-bold text-[#303133]">
+            <i class="fas fa-file-medical-alt text-[#1890ff] mr-2 text-[18px]"></i>
+            学习诊断报告 - WeChatUser001
+            <div class="ml-4 flex items-center space-x-2">
+                <button class="text-[13px] font-medium px-3 py-1 bg-[#1890ff] text-white rounded shadow-sm transition-colors">卷一 (保险原理)</button>
+                <button class="text-[13px] font-medium px-3 py-1 bg-[#f4f4f5] text-[#909399] rounded hover:text-[#1890ff] hover:bg-[#ecf5ff] transition-colors">卷三 (长期保险)</button>
+            </div>
+        </div>
+        <button onclick="closeDetailDrawer()" class="text-[#909399] hover:text-[#f56c6c] text-[20px] transition-colors" title="关闭" aria-label="关闭侧边栏"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-5 pb-10 space-y-5">
+        
+        <!-- Row 1: 核心指标与刷题池状态 -->
+        <div class="flex gap-5">
+            <!-- 仪表盘: 预测分 -->
+            <div class="bg-white rounded-md shadow-sm p-4 w-[40%]">
+                <h3 class="text-[#303133] font-bold mb-2 border-l-4 border-[#1890ff] pl-2 text-[14px]">系统预测分</h3>
+                <div id="chart-gauge-score" class="w-full h-[200px]"></div>
+                <div class="text-center text-[12px] text-[#909399] -mt-4">预估通过率，70分及格<br>建议保持 > 80分</div>
+            </div>
+
+            <!-- 雷达图/饼图: Scope 题量分布 -->
+            <div class="bg-white rounded-md shadow-sm p-4 flex-1">
+                 <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-[#303133] font-bold border-l-4 border-[#67c23a] pl-2 text-[14px]">精选千题池状态 (Scope 1000)</h3>
+                    <div class="text-[12px] text-[#606266] bg-[#fef0f0] px-2 py-1 rounded">
+                        <span class="text-[#f56c6c] font-bold"><i class="fas fa-exclamation-circle mr-1"></i>高压</span> 今日待复习安排: 154题
+                    </div>
+                </div>
+                <div id="chart-pie-scope" class="w-full h-[200px]"></div>
+            </div>
+        </div>
+
+        <!-- Row 2: 错题死穴 / 章节击破率 -->
+        <div class="flex gap-5">
+            <!-- 顽固错题数据 -->
+            <div class="bg-white rounded-md shadow-sm p-4 w-[40%] flex flex-col">
+                <h3 class="text-[#303133] font-bold mb-4 border-l-4 border-[#f56c6c] pl-2 text-[14px]">错题死穴分析</h3>
+                
+                <div class="grid grid-cols-2 gap-4 flex-1">
+                    <div class="bg-[#fef0f0] rounded p-3 text-center border border-[#fde2e2] flex flex-col justify-center">
+                        <div class="text-[#f56c6c] text-[24px] font-bold leading-none mb-1 shadow-text">12</div>
+                        <div class="text-[12px] text-[#606266]">连错 5 次以上<br>(一生之敌)</div>
+                    </div>
+                    <div class="bg-[#f0f9eb] rounded p-3 text-center border border-[#e1f3d8] flex flex-col justify-center">
+                        <div class="text-[#67c23a] text-[24px] font-bold leading-none mb-1">45</div>
+                        <div class="text-[12px] text-[#606266]">最新进入错题本<br>(查漏补缺)</div>
+                    </div>
+                    <div class="col-span-2 bg-[#ecf5ff] rounded p-3 text-center border border-[#d9ecff]">
+                        <div class="text-[13px] text-[#303133] font-medium mb-1">平均每题耗时: <span class="text-[#1890ff] text-[18px]">18.5s</span></div>
+                        <div class="text-[12px] text-[#909399]">做题速度正常，没有明显的瞎猜情况。</div>
+                    </div>
+                </div>
+                <button class="w-full mt-3 el-button el-button--small"><i class="fas fa-external-link-alt mr-1"></i>导出薄弱点题集</button>
+            </div>
+
+            <!-- 章节击破柱状图 -->
+            <div class="bg-white rounded-md shadow-sm p-4 flex-1">
+                <h3 class="text-[#303133] font-bold mb-2 border-l-4 border-[#e6a23c] pl-2 text-[14px]">各章节掌握率 vs 考试权重</h3>
+                <div id="chart-bar-chapter" class="w-full h-[220px]"></div>
+            </div>
+        </div>
+
+        <!-- Row 3: 模考历程 & 近期活跃度 -->
+        <div class="flex gap-5">
+            <!-- 模考折线图 -->
+            <div class="bg-white rounded-md shadow-sm p-4 w-1/2">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-[#303133] font-bold border-l-4 border-[#8e44ad] pl-2 text-[14px]">全真模考历程</h3>
+                    <div class="text-[12px] text-[#8e44ad] bg-[#f4e8fb] px-2 py-0.5 rounded cursor-pointer">查看详细试卷 <i class="fas fa-angle-right"></i></div>
+                </div>
+                <div id="chart-line-exam" class="w-full h-[200px]"></div>
+            </div>
+            
+            <!-- 热力图 / 活跃柱状图 -->
+            <div class="bg-white rounded-md shadow-sm p-4 w-1/2 flex flex-col">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-[#303133] font-bold border-l-4 border-[#20b2aa] pl-2 text-[14px]">每日做题卷入量 (备考全周期)</h3>
+                    <div class="text-[12px] text-[#909399]">共计: 30天</div>
+                </div>
+                <div id="chart-bar-activity" class="w-full h-[200px] flex-1"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // === Tab 切换逻辑 ===
+    function switchTab(tab) {
+        const tabRegister = document.getElementById('tab-register');
+        const tabLearning = document.getElementById('tab-learning');
+        const paneRegister = document.getElementById('pane-register');
+        const paneLearning = document.getElementById('pane-learning');
+
+        if (tab === 'register') {
+            tabRegister.className = "px-4 py-3 border-b-2 border-[#1890ff] text-[#1890ff] font-medium cursor-pointer";
+            tabLearning.className = "px-4 py-3 border-b-2 border-transparent text-[#606266] hover:text-[#1890ff] cursor-pointer";
+            paneRegister.className = "block";
+            paneLearning.className = "hidden";
+        } else {
+            tabLearning.className = "px-4 py-3 border-b-2 border-[#1890ff] text-[#1890ff] font-medium cursor-pointer";
+            tabRegister.className = "px-4 py-3 border-b-2 border-transparent text-[#606266] hover:text-[#1890ff] cursor-pointer";
+            paneLearning.className = "block";
+            paneRegister.className = "hidden";
+        }
+    }
+
+    // === 抽屉与 ECharts 图表逻辑 ===
+    let chartsInitialized = false;
+    let currentLearningUserId = null;
+    let currentLearningReport = null;
+    let gaugeChart, pieChart, chapterChart, examChart, activityChart;
+
+    function openDetailDrawer(userId) {
+        currentLearningUserId = userId || currentLearningUserId;
+        const overlay = document.getElementById('drawerOverlay');
+        const drawer = document.getElementById('learningDetailDrawer');
+        
+        overlay.classList.remove('hidden');
+        // 延迟重绘产生渐变过渡
+        setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+        drawer.classList.remove('translate-x-full');
+        
+        // 延迟初始化 ECharts, 以防容器大小未计算完毕
+        setTimeout(() => {
+            if(!chartsInitialized) {
+                initDetailCharts();
+                chartsInitialized = true;
+            } else {
+                resizeCharts();
+            }
+        }, 320);
+        if (currentLearningUserId) loadLearningReport(currentLearningUserId);
+    }
+
+    function closeDetailDrawer() {
+        const overlay = document.getElementById('drawerOverlay');
+        const drawer = document.getElementById('learningDetailDrawer');
+        
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('opacity-0');
+        setTimeout(() => overlay.classList.add('hidden'), 300);
+    }
+
+    function resizeCharts() {
+        gaugeChart?.resize();
+        pieChart?.resize();
+        chapterChart?.resize();
+        examChart?.resize();
+        activityChart?.resize();
+    }
+
+    window.addEventListener('resize', () => {
+        const drawer = document.getElementById('learningDetailDrawer');
+        if (drawer && !drawer.classList.contains('translate-x-full')) {
+            resizeCharts();
+        }
+    });
+
+    function initDetailCharts() {
+        // 1. 系统预测分 - Gauge
+        gaugeChart = echarts.init(document.getElementById('chart-gauge-score'));
+        gaugeChart.setOption({
+            series: [{
+                type: 'gauge', startAngle: 180, endAngle: 0, min: 0, max: 100, splitNumber: 10,
+                axisLine: { lineStyle: { width: 12, color: [[0.69, '#FF6E76'], [0.85, '#FDDD60'], [1, '#7CFFB2']] } },
+                pointer: { length: '60%', width: 5 },
+                axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
+                detail: { fontSize: 26, offsetCenter: [0, '20%'], formatter: '{value} 分' },
+                data: [{ value: 82 }]
+            }]
+        });
+
+        // 2. Scope池状态 - Pie
+        pieChart = echarts.init(document.getElementById('chart-pie-scope'));
+        pieChart.setOption({
+            tooltip: { trigger: 'item', formatter: '{b}: {c}题 ({d}%)' },
+            legend: { orient: 'vertical', right: 0, top: 'center', itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12 } },
+            color: ['#67c23a', '#e6a23c', '#f56c6c', '#dcdfe6'],
+            series: [{
+                type: 'pie', radius: ['45%', '80%'], center: ['35%', '50%'],
+                avoidLabelOverlap: false,
+                label: { show: false },
+                labelLine: { show: false },
+                data: [
+                    { value: 650, name: '🟢 已掌握' },
+                    { value: 120, name: '🟡 复习中' },
+                    { value: 30, name: '🔴 错题回炉' },
+                    { value: 200, name: '⚪ 未触及' }
+                ]
+            }]
+        });
+
+        // 3. 章节掌握率 - Bar + Line
+        chapterChart = echarts.init(document.getElementById('chart-bar-chapter'));
+        chapterChart.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { top: 0, textStyle: {fontSize: 11} },
+            grid: { top: 30, left: 35, right: 10, bottom: 20 },
+            xAxis: { type: 'category', data: ['Ch1', 'Ch2', 'Ch3', 'Ch4', 'Ch5', 'Ch6'], axisLabel: {interval: 0, fontSize: 10} },
+            yAxis: { type: 'value', max: 100, axisLabel: {formatter: '{value}%'} },
+            series: [
+                { name: '考生掌握率', type: 'bar', data: [85, 92, 45, 88, 70, 50], itemStyle: { color: '#409eff', borderRadius: [2,2,0,0] } },
+                { name: '考试局权重', type: 'line', data: [10, 15, 30, 25, 10, 10], itemStyle: { color: '#f56c6c' }, symbol: 'circle', symbolSize: 6, lineStyle: {type: 'dashed'} }
+            ]
+        });
+
+        // 4. 模考历程 - Line Area
+        examChart = echarts.init(document.getElementById('chart-line-exam'));
+        examChart.setOption({
+            tooltip: { trigger: 'axis' },
+            grid: { top: 15, left: 30, right: 20, bottom: 25 },
+            xAxis: { type: 'category', data: ['2/20', '2/24', '2/26', '2/27'] },
+            yAxis: { type: 'value', min: 0, max: 100 },
+            series: [{
+                data: [42, 60, 68, 79], type: 'line', smooth: true,
+                areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: 'rgba(142,68,173,0.5)'}, {offset: 1, color: 'rgba(142,68,173,0.1)'}]) },
+                itemStyle: { color: '#8e44ad' }, label: { show: true, position: 'top', fontSize: 11, color: '#606266' }
+            }]
+        });
+
+        // 5. 考区活跃度 - Bar (全周期，带滚动条)
+        activityChart = echarts.init(document.getElementById('chart-bar-activity'));
+        
+        let days = [];
+        let newData = [];
+        let reviewData = [];
+        let baseDate = new Date('2026-01-29');
+        for(let i=0; i<30; i++) {
+            days.push((baseDate.getMonth()+1) + '/' + baseDate.getDate());
+            let count = Math.floor(Math.random() * 40) + (i * 3); 
+            if (i % 7 === 3) count = 0; // 模拟休息没刷题
+            if (i >= 25) count += 100; // 考前冲刺
+            
+            let newQ = count === 0 ? 0 : Math.floor(count * (Math.random() * 0.4 + 0.3));
+            let reviewQ = count - newQ;
+            newData.push(newQ);
+            reviewData.push(reviewQ);
+
+            baseDate.setDate(baseDate.getDate() + 1);
+        }
+
+        activityChart.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { data: ['新题', '复习'], top: 0, right: 10, textStyle: { fontSize: 11 } },
+            dataZoom: [
+                { type: 'slider', show: true, xAxisIndex: [0], start: 50, end: 100, height: 12, bottom: 5, borderColor: 'transparent', backgroundColor: '#f4f4f5', fillerColor: 'rgba(32,178,170,0.2)' }
+            ],
+            grid: { top: 25, left: 40, right: 10, bottom: 45 },
+            xAxis: { type: 'category', data: days, axisLabel:{fontSize:10} },
+            yAxis: { type: 'value' },
+            series: [
+                { name: '新题', type: 'bar', stack: '总量', data: newData, itemStyle: { color: '#00Bfff' } },
+                { name: '复习', type: 'bar', stack: '总量', data: reviewData, itemStyle: { color: '#FF8C00', borderRadius: [2,2,0,0] } }
+            ]
+        });
+    }
+    function renderRegisterRows(rows) {
+        const body = document.getElementById('registerTableBody');
+        body.innerHTML = (rows || []).map((row) => {
+            const vip = (row.memberType || '').toUpperCase().includes('VIP');
+            return `<tr>
+                <td class="pl-[10px]"><input type="checkbox" aria-label="选择" class="cursor-pointer"></td>
+                <td class="flex items-center py-4">
+                    <div class="relative">
+                        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent((row.nickname || 'U').slice(0,1))}&background=eef1f6&color=409eff" class="w-[40px] h-[40px] rounded-[6px] mr-3">
+                        <div class="absolute -bottom-1 -right-1 ${vip ? 'bg-[#1890ff]' : 'bg-[#909399]'} text-white text-[10px] px-1 rounded border border-white">${vip ? 'VIP' : '试用'}</div>
+                    </div>
+                    <div><div class="font-medium text-[#303133]">${row.nickname || '-'}</div><div class="text-[12px] text-[#909399] mt-0.5"><i class="fab fa-weixin text-[#28C445] mr-1"></i>${row.openid || '-'}</div></div>
+                </td>
+                <td><div class="text-[13px] text-[#303133] font-medium">${row.phone || '-'}</div></td>
+                <td><div class="text-[13px] text-[#606266] break-all">-</div></td>
+                <td><div class="text-[#67c23a] font-medium text-[13px]">${row.memberExpireAt || '-'}</div></td>
+                <td class="text-center"><div class="text-[13px] text-[#606266]">已试用 ${row.trialCount || 0} 次</div><div class="text-[12px] text-[#909399] mt-0.5">每日上限 ${row.dailyLimit || 0} 题</div></td>
+                <td class="text-center text-[#606266] text-[13px]">${row.createdAt || '-'}</td>
+                <td class="text-center">
+                    <button class="el-button el-button--text" onclick="renewUser(${row.id})"><i class="fas fa-redo mr-1"></i>续期</button>
+                    <button class="el-button el-button--text" style="color: #f56c6c;" onclick="deleteUser(${row.id})"><i class="fas fa-trash-alt mr-1"></i>删除</button>
+                </td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="8" class="text-center py-6 text-[#909399]">暂无数据</td></tr>';
+    }
+    function renderLearningRows(rows) {
+        const body = document.getElementById('learningTableBody');
+        const keyword = (document.getElementById('learningKeyword').value || '').trim();
+        const filtered = keyword ? (rows || []).filter(r => String(r.nickname || '').includes(keyword) || String(r.openid || '').includes(keyword)) : (rows || []);
+        body.innerHTML = filtered.map((row) => {
+            const score = Number(row.predictedScore || 0);
+            const bar = Math.max(0, Math.min(100, Number(row.progressRate || 0)));
+            return `<tr>
+                <td class="pl-[10px]"><input type="checkbox" aria-label="选择" class="cursor-pointer"></td>
+                <td class="flex items-center"><span class="inline-block bg-[#eef1f6] text-[#409eff] rounded-full w-[36px] h-[36px] leading-[36px] text-center font-bold text-[16px] mr-3">${(row.nickname || 'U').slice(0,1)}</span><div><div class="font-medium text-[#303133]">${row.nickname || '-'}</div><div class="text-[12px] text-[#909399] mt-0.5">${row.openid || '-'}</div></div></td>
+                <td><span class="inline-block px-2 border border-[#409eff] text-[#409eff] rounded text-[12px] bg-[#ecf5ff] mb-1">${row.subjectName || '-'}</span><div class="text-[12px] text-[#606266]">${row.examDate || '-'}</div></td>
+                <td class="text-center px-4"><div class="w-full bg-[#ebeef5] rounded-full h-[6px] mb-1"><div class="bg-[#1890ff] h-[6px] rounded-full" style="width:${bar}%"></div></div><span class="text-[12px] text-[#909399]">${bar}%</span></td>
+                <td class="text-center"><span class="inline-block px-2 py-0.5 rounded font-bold text-[13px] ${score >= 80 ? 'bg-[#f0f9eb] border border-[#e1f3d8] text-[#67c23a]' : 'bg-[#fef0f0] border border-[#fde2e2] text-[#f56c6c]'}">${score} 分</span></td>
+                <td class="text-center font-medium text-[#606266]">${row.bestMockScore || 0} 分</td>
+                <td class="text-center">
+                    <button class="el-button el-button--text" onclick="openDetailDrawer(${row.userId})"><i class="fas fa-eye mr-1"></i>详情</button>
+                    <button class="el-button el-button--text" style="color: #e6a23c;" onclick="resetLearning(${row.userId})"><i class="fas fa-history mr-1"></i>重置</button>
+                </td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="7" class="text-center py-6 text-[#909399]">暂无数据</td></tr>';
+    }
+    async function loadRegisterUsers() {
+        const params = { keyword: document.getElementById('regKeyword').value || undefined, memberType: document.getElementById('regMemberType').value || undefined };
+        const rows = await iiqeApi.get('/system/user/register/list', params);
+        renderRegisterRows(Array.isArray(rows) ? rows : []);
+    }
+    async function loadLearningUsers() {
+        const params = { subjectId: document.getElementById('learningSubjectId').value || undefined, predictedStatus: document.getElementById('learningPredictedStatus').value || undefined };
+        const rows = await iiqeApi.get('/system/user/learning/list', params);
+        renderLearningRows(Array.isArray(rows) ? rows : []);
+    }
+    async function renewUser(id) {
+        const expireAt = prompt('请输入新的到期日期(YYYY-MM-DD)', '2027-12-31');
+        if (!expireAt) return;
+        await iiqeApi.post(`/system/user/${id}/renew?expireAt=${encodeURIComponent(expireAt)}`, {});
+        await loadRegisterUsers();
+    }
+    async function deleteUser(id) {
+        if (!confirm('确认删除该用户吗？')) return;
+        await iiqeApi.del(`/system/user/${id}`);
+        await loadRegisterUsers();
+        await loadLearningUsers();
+    }
+    async function resetLearning(id) {
+        await iiqeApi.post(`/system/user/${id}/learning/reset`, {});
+        await loadLearningUsers();
+    }
+    async function loadLearningReport(id) {
+        try {
+            currentLearningReport = await iiqeApi.get(`/system/user/${id}/learning-report`);
+            const title = document.querySelector('#learningDetailDrawer .text-[16px].font-bold.text-[#303133]');
+            if (title && currentLearningReport.nickname) title.innerHTML = `学习诊断报告 - ${currentLearningReport.nickname}`;
+            if (gaugeChart && currentLearningReport.predictedScore != null) {
+                gaugeChart.setOption({ series: [{ data: [{ value: Number(currentLearningReport.predictedScore) }] }] });
+            }
+        } catch (e) {
+            alert(e.message || '加载诊断失败');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btnSearchRegister').addEventListener('click', () => loadRegisterUsers().catch(e => alert(e.message || '加载失败')));
+        document.getElementById('btnResetRegister').addEventListener('click', () => { document.getElementById('regKeyword').value=''; document.getElementById('regMemberType').value=''; loadRegisterUsers().catch(e => alert(e.message || '加载失败')); });
+        document.getElementById('btnExportRegister').addEventListener('click', () => iiqeApi.download('/system/user/register/export', { keyword: document.getElementById('regKeyword').value || undefined, memberType: document.getElementById('regMemberType').value || undefined }));
+        document.getElementById('btnSearchLearning').addEventListener('click', () => loadLearningUsers().catch(e => alert(e.message || '加载失败')));
+        document.getElementById('btnResetLearning').addEventListener('click', () => { document.getElementById('learningKeyword').value=''; document.getElementById('learningSubjectId').value=''; document.getElementById('learningPredictedStatus').value=''; loadLearningUsers().catch(e => alert(e.message || '加载失败')); });
+        document.getElementById('btnExportLearning').addEventListener('click', () => iiqeApi.download('/system/user/learning/export', { subjectId: document.getElementById('learningSubjectId').value || undefined, predictedStatus: document.getElementById('learningPredictedStatus').value || undefined }));
+        const weakBtn = document.querySelector('#learningDetailDrawer .el-button.el-button--small');
+        if (weakBtn) weakBtn.onclick = () => { if (currentLearningUserId) iiqeApi.download(`/system/user/${currentLearningUserId}/weak-points/export`); };
+        loadRegisterUsers().catch(e => alert(e.message || '加载失败'));
+        loadLearningUsers().catch(e => alert(e.message || '加载失败'));
+    });
+</script>
+</body>
+</html>

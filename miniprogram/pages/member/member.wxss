@@ -1,0 +1,243 @@
+.app-container {
+  min-height: 100vh;
+  background-color: #f5f7fa;
+  padding-bottom: 40px;
+}
+
+/* 顶部区域 */
+.user-header {
+  position: relative;
+  background-color: #fff;
+  padding: 30px 20px 20px;
+  display: flex;
+  align-items: center;
+}
+
+.settings-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  padding: 5px;
+}
+
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 15px;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.avatar image {
+  width: 100%;
+  height: 100%;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.user-id {
+  font-size: 12px;
+  color: #999;
+}
+
+/* VIP 卡片 */
+ .vip-card-container {
+    margin: 0 32rpx 30rpx;
+    position: relative;
+}
+.vip-card {
+    background: linear-gradient(135deg, #333 0%, #000 100%);
+    border-radius: 32rpx;
+    padding: 48rpx;
+    color: #f1dfa8; /* 金色字体 */
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16rpx 40rpx rgba(0,0,0,0.15);
+    min-height: 280rpx;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.vip-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 1; }
+.vip-title { font-size: 36rpx; font-weight: bold; letter-spacing: 2rpx; display: flex; align-items: center; gap: 12rpx; }
+.vip-status-badge { 
+    font-size: 20rpx; padding: 8rpx 16rpx; border-radius: 24rpx; 
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(8rpx); border: 2rpx solid rgba(255,255,255,0.1);
+}
+.vip-bottom { z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; }
+.vip-date { font-size: 24rpx; opacity: 0.8; }
+.btn-renew {
+    background: linear-gradient(to right, #f1dfa8, #e0c57c);
+    color: #333; 
+    border: none; 
+    padding: 10rpx 32rpx; /* 调整左右内边距来控制长度 */
+    border-radius: 40rpx; 
+    font-size: 24rpx; 
+    font-weight: bold;
+    box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.2);
+    /* 新增以下属性解决过长问题 */
+    width: auto !important;    /* 强制重置小程序 button 默认宽度 */
+    min-height: 0;           /* 重置小程序按钮默认最小高度 */
+    display: inline-block;   /* 确保按钮宽度随内容自适应 */
+    line-height: 1.5;        /* 调整行高使文字居中 */
+}
+
+/* 数据统计 */
+.stats-row {
+  display: flex;
+  background: #fff;
+  margin: 0 15px 15px;
+  padding: 20px 0;
+  border-radius: 12px;
+  justify-content: space-around;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #999;
+}
+
+/* 邀请入口 */
+.invite-entry-container {
+  margin: 0 32rpx 30rpx; /* 与 VIP 卡片边距对齐 */
+}
+
+.invite-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-radius: 32rpx; /* 更圆润的边角 */
+  color: #fff;
+  /* 使用深色带质感的渐变，模拟高级会员卡或礼品卡感觉 */
+  background: linear-gradient(135deg, #FF6B6B 0%, #EE5253 100%); 
+  box-shadow: 0 8rpx 24rpx rgba(238, 82, 83, 0.35); /* 更柔和且有层次的阴影 */
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* 增加细腻的光泽效果 */
+.invite-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 60%);
+  transform: skewX(-25deg) translateX(-150%);
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  to { transform: skewX(-25deg) translateX(150%); }
+}
+
+.invite-content {
+  display: flex;
+  align-items: center;
+  z-index: 1; /* 确保文字在光泽之上 */
+}
+
+.invite-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 20rpx;
+  /* 增加图标阴影 */
+  filter: drop-shadow(0 4rpx 4rpx rgba(0,0,0,0.1));
+}
+
+.invite-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.1);
+}
+
+.invite-arrow {
+  font-size: 24rpx;
+  opacity: 0.9;
+  background: rgba(255,255,255,0.2);
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  backdrop-filter: blur(5px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* 菜单列表 */
+.menu-list {
+  background: #fff;
+  margin: 0 15px;
+  border-radius: 12px;
+  padding: 0 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-icon {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.menu-text {
+  flex: 1;
+  font-size: 15px;
+  color: #333;
+}
+
+.menu-arrow {
+  opacity: 0.3;
+}
+
+/* 退出登录 */
+.logout-area {
+  margin-top: 30px;
+  padding: 0 15px;
+}
+
+.btn-logout {
+  background: #fff;
+  color: #ff4d4f;
+  font-size: 16px;
+  border-radius: 25px;
+  padding: 12px 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "错题集",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "login-modal": "../../components/loginModal/loginModal"
+  }
+}

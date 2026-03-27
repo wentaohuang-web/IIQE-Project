@@ -1,0 +1,29 @@
+ {
+  "headerTitle": "关于维港充电保",
+  "appInfo": {
+    "logo": "https://yuyukid.com/images/logo.png",
+    "name": "维港充电保",
+    "version": "Ver 1.0.2 (Build 20231027)"
+  },
+  "intro": "维港充电保是专为保险从业者打造的第三方保险计划书辅助平台。我们致力于通过技术手段，帮助同业人员更高效地进行学习、研究和数据分析，提升专业素养。",
+  "disclaimer": {
+    "title": "免责声明",
+    "content": "本平台数据通过独有算法模型推导算出，不依据于任何保险公司（保司）官方后台，跟保司实际数据可能会有略微偏差。",
+    "warningTitle": "⚠️ 特别提示",
+    "warningText": "本平台生成的所有内容<strong>仅供同业内部学习和研究使用</strong>，并不能作为对客户的实际营销素材或法律依据。请您在使用过程中严格遵守相关行业规范。谢谢理解和配合。"
+  },
+  "contact": {
+    "title": "联系我们",
+    "list": [
+      { "label": "官方邮箱", "value": "support@vpower.hk" },
+      { "label": "商务合作", "value": "bd@vpower.hk" }
+    ]
+  },
+  "footer": {
+    "links": [
+      { "text": "隐私政策", "url": "/pages/clause/clause?code=ystk.html" },
+      { "text": "用户协议", "url": "/pages/clause/clause?code=yhxy.html" }
+    ],
+    "copyright": "Copyright © 2024 Victoria Charge Ins. All Rights Reserved."
+  }
+}

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserLearningMapper">
+
+    <resultMap id="UserLearningResult" type="com.ruoyi.system.domain.UserLearning">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="subjectId" column="subject_id"/>
+        <result property="examDate" column="exam_date"/>
+        <result property="progressRate" column="progress_rate"/>
+        <result property="predictedScore" column="predicted_score"/>
+        <result property="predictedStatus" column="predicted_status"/>
+        <result property="bestMockScore" column="best_mock_score"/>
+        <result property="nickname" column="nickname"/>
+        <result property="openid" column="openid"/>
+        <result property="subjectName" column="subject_name"/>
+    </resultMap>
+
+    <select id="selectLearningUserList" resultMap="UserLearningResult">
+        SELECT l.id, l.user_id, l.subject_id, l.exam_date, l.progress_rate,
+               l.predicted_score, l.predicted_status, l.best_mock_score,
+               u.nickname, u.openid, s.name AS subject_name
+        FROM sys_user_learning l
+        JOIN sys_user u ON u.id = l.user_id
+        LEFT JOIN sys_subject s ON s.id = l.subject_id
+        <where>
+            <if test="subjectId != null">AND l.subject_id = #{subjectId}</if>
+            <if test="status != null and status != ''">AND l.predicted_status = #{status}</if>
+        </where>
+        ORDER BY l.id DESC
+    </select>
+
+    <select id="selectLearningReport" resultMap="UserLearningResult">
+        SELECT l.id, l.user_id, l.subject_id, l.exam_date, l.progress_rate,
+               l.predicted_score, l.predicted_status, l.best_mock_score,
+               u.nickname, u.openid
+        FROM sys_user_learning l
+        JOIN sys_user u ON u.id = l.user_id
+        WHERE u.id = #{userId}
+        LIMIT 1
+    </select>
+
+    <select id="selectByUserAndSubject" resultMap="UserLearningResult">
+        SELECT l.id, l.user_id, l.subject_id, l.exam_date, l.progress_rate,
+               l.predicted_score, l.predicted_status, l.best_mock_score
+        FROM sys_user_learning l
+        WHERE l.user_id = #{userId} AND l.subject_id = #{subjectId}
+        LIMIT 1
+    </select>
+
+    <update id="resetLearning">
+        UPDATE sys_user_learning
+        SET progress_rate = 0, predicted_score = 0, predicted_status = 'risk', best_mock_score = 0
+        WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteByUserId">
+        DELETE FROM sys_user_learning WHERE user_id = #{userId}
+    </delete>
+
+    <!-- design.md §2.3: 更新预测分与评估状态 -->
+    <update id="updatePrediction">
+        UPDATE sys_user_learning
+        SET predicted_score = #{predictedScore}, predicted_status = #{predictedStatus}
+        WHERE user_id = #{userId} AND subject_id = #{subjectId}
+    </update>
+
+    <!-- B-P1-4: 同时更新预测分、状态和进度率 -->
+    <update id="updatePredictionAndProgress">
+        UPDATE sys_user_learning
+        SET predicted_score = #{predictedScore}, predicted_status = #{predictedStatus},
+            progress_rate = #{progressRate}
+        WHERE user_id = #{userId} AND subject_id = #{subjectId}
+    </update>
+
+    <!-- 更新最佳模考分 (仅当新分数更高时) -->
+    <update id="updateBestMockScore">
+        UPDATE sys_user_learning
+        SET best_mock_score = #{score}
+        WHERE user_id = #{userId} AND subject_id = #{subjectId}
+          AND (best_mock_score IS NULL OR best_mock_score &lt; #{score})
+    </update>
+
+    <!-- 重置指定科目学习概况 (二战/考试重置) -->
+    <update id="resetBySubject">
+        UPDATE sys_user_learning
+        SET progress_rate = 0, predicted_score = 0, predicted_status = 'risk', best_mock_score = 0
+        WHERE user_id = #{userId} AND subject_id = #{subjectId}
+    </update>
+
+    <update id="updateExamDate">
+        UPDATE sys_user_learning
+        SET exam_date = #{examDate}
+        WHERE user_id = #{userId} AND subject_id = #{subjectId}
+    </update>
+
+    <insert id="insertLearning">
+        INSERT INTO sys_user_learning (
+            user_id,
+            subject_id,
+            exam_date,
+            progress_rate,
+            predicted_score,
+            predicted_status,
+            best_mock_score
+        ) VALUES (
+            #{userId},
+            #{subjectId},
+            #{examDate},
+            0,
+            0,
+            'risk',
+            0
+        )
+    </insert>
+
+    <select id="selectUserSubjectPairsForPreheat" resultType="java.util.HashMap">
+        SELECT DISTINCT user_id AS userId, subject_id AS subjectId
+        FROM sys_user_learning
+        ORDER BY user_id, subject_id
+        LIMIT #{limit}
+    </select>
+
+</mapper>

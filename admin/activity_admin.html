@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活动推广 - IIQE千题刷后台管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/ruoyi.css">
+    <script src="js/api.js"></script>
+</head>
+<body class="bg-[#f0f2f5] overflow-hidden text-[14px]">
+<div class="flex h-screen w-full">
+    
+    <!-- Sidebar -->
+    <script src="js/sidebar.js"></script>
+
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f3f4f7]">
+        <!-- Header -->
+        <header class="h-[50px] bg-white shadow-[0_1px_4px_rgba(0,21,41,0.08)] flex justify-between px-4 z-10 shrink-0">
+            <div class="flex items-center">
+                <div class="cursor-pointer text-[#5a5e66] hover:bg-[#f9f9f9] p-2 text-[20px] rounded"><i class="fas fa-outdent"></i></div>
+                <div class="ml-4 text-[14px]">
+                    <span class="text-[#97a8be]">首页 /</span> <span class="text-[#303133]">活动推广</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 pr-2">
+                <div class="flex items-center cursor-pointer ml-2">
+                    <img alt="Admin Avatar" src="https://ui-avatars.com/api/?name=Admin&background=1890ff&color=fff" class="w-[40px] h-[40px] rounded-[10px]">
+                </div>
+            </div>
+        </header>
+
+        <!-- Tags View -->
+        <div class="h-[34px] flex items-center bg-white border-b border-[#d8dce5] shadow-[0_1px_3px_0_rgba(0,0,0,0.12)] px-4 space-x-1 shrink-0 overflow-x-auto text-[12px]">
+            <a href="index_admin.html" class="inline-flex items-center px-3 py-1 bg-white text-[#495060] border border-[#d8dce5] rounded-sm hover:bg-[#f2f2f2]">首页</a>
+            <a href="activity_admin.html" class="inline-flex items-center px-3 py-1 bg-[#42b983] text-white border border-[#42b983] rounded-sm">
+                <span class="w-2 h-2 rounded-full bg-white mr-2"></span> 活动推广
+                <i class="fas fa-times ml-2 text-[10px] hover:bg-white hover:text-[#42b983] rounded-full p-[2px]"></i>
+            </a>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-[20px]">
+            
+            <div class="bg-white rounded-[4px] shadow-sm p-[20px] border border-[#ebeef5] relative min-h-[calc(100vh-140px)]">
+                
+                <!-- Custom Tabs implementation resembling ElementUI -->
+                <div class="el-tabs__header relative mb-[20px]">
+                    <div class="flex relative border-b border-[#e4e7ed]">
+                        <div id="tab-list" class="el-tabs__item is-active px-[20px] py-[12px] cursor-pointer text-[14px] font-medium transition-all duration-300" onclick="switchTab('list')">活动列表</div>
+                        <div id="tab-create" class="el-tabs__item px-[20px] py-[12px] cursor-pointer text-[14px] font-medium transition-all duration-300" onclick="switchTab('create')">创建活动</div>
+                        <div id="tab-stats" class="el-tabs__item px-[20px] py-[12px] cursor-pointer text-[14px] font-medium transition-all duration-300" onclick="switchTab('stats')">数据报表</div>
+                        <!-- Animated bottom bar -->
+                        <div id="active-bar" class="el-tabs__active-bar absolute bottom-0 h-[2px] bg-[#1890ff] transition-all duration-300" style="width: 88px; transform: translateX(0px);"></div>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENT CONTAINER -->
+                <div class="el-tabs__content mt-[20px]">
+                    <!-- TAB CONTENT: LIST -->
+                    <div id="pane-list" class="tab-pane block">
+                        <!-- Search area -->
+                    <form class="flex flex-wrap gap-x-6 gap-y-4 items-center mb-[15px]">
+                        <div class="flex items-center">
+                            <label class="text-[14px] text-[#606266] font-bold mr-3">活动类型</label>
+                            <select id="activityTypeFilter" aria-label="活动类型" class="el-input__inner w-[160px]">
+                                <option>全部</option>
+                                <option>老带新邀请</option>
+                                <option>渠道发券</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="text-[14px] text-[#606266] font-bold mr-3">活动状态</label>
+                            <select id="activityStatusFilter" aria-label="活动状态" class="el-input__inner w-[140px]">
+                                <option>全部</option>
+                                <option>进行中</option>
+                                <option>已结束</option>
+                            </select>
+                        </div>
+                        <div class="ml-4">
+                            <button id="btnSearchActivity" type="button" class="el-button el-button--primary"><i class="fas fa-search mr-1"></i> 搜索</button>
+                            <button type="button" class="el-button" onclick="switchTab('create')"><i class="fas fa-plus mr-1"></i> 新建</button>
+                        </div>
+                    </form>
+
+                    <!-- Table -->
+                    <table class="w-full text-left el-table border border-[#ebeef5]">
+                        <thead>
+                            <tr>
+                                <th class="pl-[20px]">活动名称</th>
+                                <th class="text-center">活动类别</th>
+                                <th class="text-center">状态</th>
+                                <th class="text-center">参与人数</th>
+                                <th>时间周期</th>
+                                <th class="text-center">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityListBody">
+                            <tr>
+                                <td class="pl-[20px] font-medium text-[#303133]">2026春季备考冲刺邀请活动</td>
+                                <td class="text-center"><span class="bg-[#ecf5ff] text-[#409eff] border border-[#d9ecff] px-2 py-0.5 rounded text-[12px]">老带新</span></td>
+                                <td class="text-center"><span class="bg-[#f0f9eb] text-[#67c23a] border border-[#e1f3d8] px-2 py-0.5 rounded text-[12px]">进行中</span></td>
+                                <td class="text-center">450</td>
+                                <td class="text-[12px] text-[#909399]">2026-02-01 ~ 2026-04-01</td>
+                                <td class="text-center space-x-2">
+                                    <button class="el-button el-button--text"><i class="fas fa-edit mr-1"></i>编辑</button>
+                                    <button class="el-button el-button--text" onclick="switchTab('stats')"><i class="fas fa-chart-line mr-1"></i>数据</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pl-[20px] font-medium text-[#303133]">线下渠道特供-包年首单立减</td>
+                                <td class="text-center"><span class="bg-[#fdf6ec] text-[#e6a23c] border border-[#faecd8] px-2 py-0.5 rounded text-[12px]">渠道券</span></td>
+                                <td class="text-center"><span class="bg-[#f4f4f5] text-[#909399] border border-[#e9e9eb] px-2 py-0.5 rounded text-[12px]">已结束</span></td>
+                                <td class="text-center">1,200</td>
+                                <td class="text-[12px] text-[#909399]">2025-11-01 ~ 2026-01-31</td>
+                                <td class="text-center space-x-2">
+                                    <button class="el-button el-button--text text-[#e6a23c]" onclick="openDistributeModal('线下渠道特供-包年首单立减')"><i class="fas fa-ticket-alt mr-1"></i>发券</button>
+                                    <button class="el-button el-button--text"><i class="fas fa-eye mr-1"></i>查看</button>
+                                    <button class="el-button el-button--text" onclick="switchTab('stats')"><i class="fas fa-chart-line mr-1"></i>数据</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TAB CONTENT: CREATE -->
+                <div id="pane-create" class="tab-pane hidden max-w-[900px]">
+                    <form class="space-y-[20px]" id="activityForm">
+                        <div class="border-b border-[#ebeef5] pb-[15px] mb-[15px]">
+                            <h3 class="text-[16px] font-bold text-[#303133]">基础信息配置</h3>
+                        </div>
+
+                        <div>
+                            <label for="activityName" class="block text-[14px] text-[#606266] font-bold mb-2">活动名称 <span class="text-[#f56c6c]">*</span></label>
+                            <input id="activityName" aria-label="活动名称" type="text" class="el-input__inner" placeholder="例如：春季冲刺老带新邀请">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label for="activityType" class="block text-[14px] text-[#606266] font-bold mb-2">活动类型 <span class="text-[#f56c6c]">*</span></label>
+                                <select id="activityType" aria-label="类型" class="el-input__inner" onchange="toggleActivityFields()">
+                                    <option value="INVITE" selected>老带新邀请 (奖励免费天数/金额)</option>
+                                    <option value="COUPON">优惠券活动 (满减/折扣/免费)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="participationLimit" class="block text-[14px] text-[#606266] font-bold mb-2">预估参与人数 / 发券量限制</label>
+                                <input id="participationLimit" aria-label="人数限制" type="number" class="el-input__inner" placeholder="0 代表无限制">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label for="memberScope" class="block text-[14px] text-[#606266] font-bold mb-2">参与会员范围</label>
+                                <select id="memberScope" class="el-input__inner" onchange="toggleSpecificMembers()">
+                                    <option value="ALL">全部用户可参与</option>
+                                    <option value="VIP_ONLY">仅限当前付费VIP参与</option>
+                                    <option value="PROMOTER">仅限推广员参与 (适用于发券)</option>
+                                    <option value="SPECIFIC">指定会员层级/标签...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[14px] text-[#606266] font-bold mb-2">活动时间 <span class="text-[#f56c6c]">*</span></label>
+                                <div class="flex items-center space-x-2">
+                                    <label for="startDate" class="sr-only">开始日期</label>
+                                    <input id="startDate" type="date" aria-label="活动开始时间" class="el-input__inner">
+                                    <span class="text-[#909399]">至</span>
+                                    <label for="endDate" class="sr-only">结束日期</label>
+                                    <input id="endDate" type="date" aria-label="活动结束时间" class="el-input__inner">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 指定会员配置区 (activity.html 逻辑) -->
+                        <div id="specificMembersSection" class="hidden border border-blue-100 bg-blue-50 p-4 rounded-[4px] mt-4">
+                            <label class="block text-[14px] text-blue-800 font-bold mb-2">已选特定分群 / 标签</label>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 bg-white border border-blue-200 text-blue-600 rounded text-[12px]">活跃老用户 <i class="fas fa-times cursor-pointer ml-1"></i></span>
+                                <span class="px-2 py-1 bg-white border border-blue-200 text-blue-600 rounded text-[12px]">历史付费用户 <i class="fas fa-times cursor-pointer ml-1"></i></span>
+                                <button type="button" class="text-[12px] text-blue-600 hover:underline"><i class="fas fa-plus"></i> 添加标签</button>
+                            </div>
+                        </div>
+
+                        <!-- 活动入口配置 (activity.html 逻辑) -->
+                        <div class="mt-6 border-t border-[#ebeef5] pt-4">
+                            <label class="block text-[14px] text-[#606266] font-bold mb-3">多端展示入口配置 <span class="text-[#909399] font-normal text-[12px]">(可选)</span></label>
+                            <div class="grid grid-cols-3 gap-4">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" name="entryPoints" value="/invite" class="rounded text-[#1890ff]">
+                                    <span class="text-[13px]">邀请好友页入口</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" name="entryPoints" value="/promotion" class="rounded text-[#1890ff]">
+                                    <span class="text-[13px]">会员推广中心</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" name="entryPoints" value="/index_pop" class="rounded text-[#1890ff]" onchange="togglePopupSettings()">
+                                    <span class="text-[13px]">首页强弹窗</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 首页弹窗配置区 (activity.html 逻辑) -->
+                        <div id="popupConfigSection" class="hidden border border-orange-100 bg-orange-50 p-4 rounded-[4px] mt-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="popupTitle" class="block text-[13px] text-orange-800 mb-1">弹窗标题文案</label>
+                                    <input id="popupTitle" type="text" class="el-input__inner !bg-white" placeholder="如：限时拉新福利">
+                                </div>
+                                <div>
+                                    <label for="popupImage" class="block text-[13px] text-orange-800 mb-1">图片素材URL</label>
+                                    <input id="popupImage" type="text" class="el-input__inner !bg-white" placeholder="https://...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 动态表单区：邀请活动配置 -->
+                        <div id="section-INVITE" class="border border-[#ebeef5] bg-[#fafafa] p-4 rounded-[4px] mt-4 block">
+                            <h4 class="text-[14px] font-bold text-[#303133] mb-[15px] border-l-4 border-[#1890ff] pl-2">邀请奖励规则配置</h4>
+                            
+                            <div class="bg-blue-50 p-4 border border-blue-100 rounded mb-4">
+                                <span class="text-[13px] font-bold text-blue-800 mb-2 block">被邀请人（新用户）奖励</span>
+                                <div class="flex items-center text-[13px] text-[#606266] space-x-4">
+                                    <div class="flex items-center">
+                                        <label for="invitee-vip-days" class="w-[80px]">注册赠VIP：</label>
+                                        <input id="invitee-vip-days" type="number" aria-label="注册赠送VIP天数" value="7" class="el-input__inner w-[80px] mx-2"> 天
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label for="invitee-coupon-value" class="w-[80px]">赠优惠券：</label>
+                                        <input id="invitee-coupon-value" type="number" aria-label="注册赠送优惠券金额" value="60" class="el-input__inner w-[80px] mx-2"> 元
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-[#f0f9eb] p-4 border border-[#e1f3d8] rounded">
+                                <span class="text-[13px] font-bold text-[#67c23a] mb-2 block">邀请人奖励</span>
+                                <div class="flex items-center text-[13px] text-[#606266] mb-3">
+                                    <label for="inviter-vip-days" class="w-[120px]">门槛一：好友注册</label>
+                                    得 <input id="inviter-vip-days" type="number" aria-label="邀请人获得VIP天数" value="7" class="el-input__inner w-[80px] mx-2"> 天VIP，累计上限 <label for="inviter-vip-limit" class="sr-only">累计上限</label><input id="inviter-vip-limit" type="number" aria-label="邀请奖励累计上限天数" value="70" class="el-input__inner w-[80px] mx-2"> 天
+                                </div>
+                                <div class="flex items-center text-[13px] text-[#606266]">
+                                    <label for="inviter-purchase-vip-days" class="w-[120px]">门槛二：好友购套餐</label>
+                                    得 <input id="inviter-purchase-vip-days" type="number" aria-label="好友购买套餐奖励VIP天数" value="30" class="el-input__inner w-[80px] mx-2"> 天VIP，累计上限 <label for="inviter-purchase-limit" class="sr-only">累计上限</label><input id="inviter-purchase-limit" type="number" aria-label="购买套餐奖励累计上限天数" value="300" class="el-input__inner w-[80px] mx-2"> 天
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 动态表单区：优惠券配置 -->
+                        <div id="section-COUPON" class="border border-[#ebeef5] bg-[#fafafa] p-4 rounded-[4px] mt-4 hidden">
+                            <h4 class="text-[14px] font-bold text-[#303133] mb-[15px] border-l-4 border-[#e6a23c] pl-2">优惠券配置</h4>
+                            
+                            <div class="mb-4">
+                                <label for="couponDisplayName" class="block text-[14px] text-[#606266] font-bold mb-2">优惠券展示名称</label>
+                                <input id="couponDisplayName" type="text" aria-label="优惠券展示名称" placeholder="例如：大客户专享包月免费券" class="el-input__inner">
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="block text-[14px] text-[#606266] font-bold">优惠规则配置</label>
+                                    <button type="button" class="text-[#1890ff] text-[13px] hover:underline" onclick="addCouponRule()"><i class="fas fa-plus"></i> 添加规则</button>
+                                </div>
+                                <table class="w-full text-left el-table border border-[#ebeef5] text-[13px]">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-3 py-2">适用商品</th>
+                                            <th class="px-3 py-2">优惠类型</th>
+                                            <th class="px-3 py-2">优惠值</th>
+                                            <th class="px-3 py-2 text-center">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="couponRulesTableBody">
+                                        <tr>
+                                            <td class="px-3 py-2 text-[#909399]">默认/通用</td>
+                                            <td class="px-3 py-2">
+                                                <select class="el-input__inner" aria-label="优惠类型" onchange="toggleRuleValueInput(this)">
+                                                    <option value="MINUS" selected>立减</option>
+                                                    <option value="FREE">免费</option>
+                                                    <option value="HALF">半价</option>
+                                                    <option value="DISCOUNT">折扣</option>
+                                                </select>
+                                            </td>
+                                            <td class="px-3 py-2"><input type="text" aria-label="优惠值" value="0" class="el-input__inner"></td>
+                                            <td class="px-3 py-2 text-center text-[#909399]">基础规则</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="couponValidity" class="block text-[14px] text-[#606266] font-bold mb-2">券有效期 (天)</label>
+                                    <input id="couponValidity" type="number" aria-label="券有效期天数" value="30" class="el-input__inner">
+                                </div>
+                                <div>
+                                    <label for="couponDistributionMethod" class="block text-[14px] text-[#606266] font-bold mb-2">发放方式</label>
+                                    <select id="couponDistributionMethod" aria-label="发放方式" class="el-input__inner">
+                                        <option value="MANUAL">创建后手动定向发放</option>
+                                        <option value="AUTO_BUY">购买指定商品后自动赠送</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-[20px] flex border-t border-[#ebeef5] mt-6">
+                            <button id="btnSaveActivity" type="button" class="el-button el-button--primary">保存并发布</button>
+                            <button type="button" class="el-button ml-2" onclick="switchTab('list')">取消 / 返回</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB CONTENT: STATS -->
+                <div id="pane-stats" class="tab-pane hidden">
+                    <div class="grid grid-cols-4 gap-4 mb-[20px]">
+                        <div class="border border-[#ebeef5] p-5 rounded">
+                            <div class="text-[13px] text-[#909399] mb-1">累计参与</div>
+                            <div id="statTotalParticipants" class="text-[24px] font-bold text-[#303133]">-</div>
+                        </div>
+                        <div class="border border-[#ebeef5] p-5 rounded">
+                            <div class="text-[13px] text-[#909399] mb-1">成功拉新</div>
+                            <div id="statNewUsers" class="text-[24px] font-bold text-[#1890ff]">-</div>
+                        </div>
+                        <div class="border border-[#ebeef5] p-5 rounded">
+                            <div class="text-[13px] text-[#909399] mb-1">发券总数</div>
+                            <div id="statCouponCount" class="text-[24px] font-bold text-[#e6a23c]">-</div>
+                        </div>
+                        <div class="border border-[#ebeef5] p-5 rounded">
+                            <div class="text-[13px] text-[#909399] mb-1">核销转化率</div>
+                            <div id="statConversionRate" class="text-[24px] font-bold text-[#67c23a]">-</div>
+                        </div>
+                    </div>
+
+                    <!-- 推广明细查询 -->
+                    <div class="border border-[#ebeef5] rounded mt-8">
+                        <div class="bg-[#f5f7fa] px-4 py-3 border-b border-[#ebeef5] flex justify-between items-center">
+                            <h3 class="text-[14px] font-bold text-[#303133]">推广参与明细日志</h3>
+                            <div class="flex space-x-3 items-center">
+                                <input id="activityLogKeyword" type="text" aria-label="搜索推广员或被邀请人" placeholder="搜索推广员/被邀请人" class="el-input__inner w-[200px]">
+                                <select id="activityLogType" aria-label="按活动类型筛选" class="el-input__inner w-[140px]">
+                                    <option value="">所有活动类型</option>
+                                    <option value="INVITE">邀请拉新</option>
+                                    <option value="COUPON">优惠券核销</option>
+                                </select>
+                                <button id="btnQueryActivityLogs" class="el-button el-button--primary text-[13px] px-4 py-2">查询</button>
+                                <button id="btnExportActivityLogs" class="el-button text-[13px] px-4 py-2"><i class="fas fa-download mr-1"></i>导出</button>
+                            </div>
+                        </div>
+                        
+                        <table class="w-full text-left el-table border-none text-[13px]">
+                            <thead>
+                                <tr>
+                                    <th class="pl-[20px]">时间</th>
+                                    <th>活动名称</th>
+                                    <th>推广员 (拥有者)</th>
+                                    <th>目标用户 (被推荐人)</th>
+                                    <th>操作事件</th>
+                                    <th>状态 / 奖励</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityLogBody">
+                                <tr>
+                                    <td class="pl-[20px] text-[#909399]">2026-02-24 10:15</td>
+                                    <td>邀请好友得7天VIP</td>
+                                    <td>渠道商A <span class="text-[#c0c4cc]">(138****1111)</span></td>
+                                    <td>新用户FJ8A <span class="text-[#c0c4cc]">(159****8888)</span></td>
+                                    <td><span class="bg-[#ecf5ff] text-[#409eff] px-2 py-0.5 rounded text-[12px]">成功拉新</span></td>
+                                    <td class="text-[#67c23a]">+7天 VIP</td>
+                                </tr>
+                                <tr>
+                                    <td class="pl-[20px] text-[#909399]">2026-02-24 09:42</td>
+                                    <td>大客户专享包月免费券</td>
+                                    <td>大客户B <span class="text-[#c0c4cc]">(139****2222)</span></td>
+                                    <td>客户_Li <span class="text-[#c0c4cc]">(137****0000)</span></td>
+                                    <td><span class="bg-[#fdf6ec] text-[#e6a23c] px-2 py-0.5 rounded text-[12px]">优惠码核销</span></td>
+                                    <td class="text-[#303133]">包月套餐 (免费)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div> <!-- END TAB CONTENT CONTAINER -->
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        // Reset Tabs Style
+        document.querySelectorAll('.el-tabs__item').forEach(el => el.classList.remove('is-active'));
+        document.getElementById('tab-' + tabId).classList.add('is-active');
+        
+        // Move Active Bar
+        const activeBar = document.getElementById('active-bar');
+        const activeTab = document.getElementById('tab-' + tabId);
+        activeBar.style.width = activeTab.offsetWidth + 'px';
+        activeBar.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+
+        // Update Panes Visibility using hidden classes
+        document.querySelectorAll('.tab-pane').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('block');
+        });
+        const activePane = document.getElementById('pane-' + tabId);
+        activePane.classList.remove('hidden');
+        activePane.classList.add('block');
+    }
+
+    // 切换活动类型显示的表单字段
+    function toggleActivityFields() {
+        const type = document.getElementById('activityType').value;
+        const sectionInvite = document.getElementById('section-INVITE');
+        const sectionCoupon = document.getElementById('section-COUPON');
+
+        if (type === 'INVITE') {
+            sectionInvite.classList.remove('hidden');
+            sectionInvite.classList.add('block');
+            sectionCoupon.classList.add('hidden');
+            sectionCoupon.classList.remove('block');
+        } else if (type === 'COUPON') {
+            sectionInvite.classList.add('hidden');
+            sectionInvite.classList.remove('block');
+            sectionCoupon.classList.remove('hidden');
+            sectionCoupon.classList.add('block');
+        }
+
+        // 联动勾选和默认值逻辑 (activity.html 逻辑实现)
+        const inviteCheckbox = document.querySelector('input[name="entryPoints"][value="/invite"]');
+        const couponCheckbox = document.querySelector('input[name="entryPoints"][value="/promotion"]');
+        const memberScopeSelect = document.getElementById('memberScope');
+
+        if (inviteCheckbox) inviteCheckbox.disabled = false;
+        if (couponCheckbox) couponCheckbox.disabled = false;
+
+        if (type === 'INVITE') {
+            if (inviteCheckbox) { inviteCheckbox.checked = true; inviteCheckbox.disabled = true; }
+            if (couponCheckbox) { couponCheckbox.checked = false; couponCheckbox.disabled = true; }
+            if (memberScopeSelect) { memberScopeSelect.value = "ALL"; toggleSpecificMembers(); }
+        } else if (type === 'COUPON') {
+            if (inviteCheckbox) { inviteCheckbox.checked = false; inviteCheckbox.disabled = true; }
+            if (couponCheckbox) { couponCheckbox.checked = true; couponCheckbox.disabled = true; }
+            if (memberScopeSelect) { memberScopeSelect.value = "PROMOTER"; toggleSpecificMembers(); }
+        }
+    }
+
+    function toggleSpecificMembers() {
+        const scope = document.getElementById('memberScope').value;
+        const section = document.getElementById('specificMembersSection');
+        if (scope === 'SPECIFIC') {
+            section.classList.remove('hidden');
+            section.classList.add('block');
+        } else {
+            section.classList.add('hidden');
+            section.classList.remove('block');
+        }
+    }
+
+    function togglePopupSettings() {
+        const popupCheckbox = document.querySelector('input[name="entryPoints"][value="/index_pop"]');
+        const popupSection = document.getElementById('popupConfigSection');
+        if (popupCheckbox && popupCheckbox.checked) {
+            popupSection.classList.remove('hidden');
+            popupSection.classList.add('block');
+        } else {
+            popupSection.classList.add('hidden');
+            popupSection.classList.remove('block');
+        }
+    }
+
+    // 动态添加优惠券规则
+    function addCouponRule() {
+        const tbody = document.getElementById('couponRulesTableBody');
+        const row = document.createElement('tr');
+        
+        const productOptions = `
+            <option value="month_vip">包月会员 (￥30)</option>
+            <option value="season_vip">包季会员 (￥88)</option>
+            <option value="year_vip">包年会员 (￥300)</option>
+        `;
+
+        row.innerHTML = `
+            <td class="px-3 py-2">
+                <select class="el-input__inner" aria-label="适用商品">${productOptions}</select>
+            </td>
+            <td class="px-3 py-2">
+                <select class="el-input__inner" aria-label="优惠类型" onchange="toggleRuleValueInput(this)">
+                    <option value="MINUS">立减</option>
+                    <option value="FREE">免费</option>
+                    <option value="HALF">半价</option>
+                    <option value="DISCOUNT">折扣</option>
+                </select>
+            </td>
+            <td class="px-3 py-2">
+                <input type="text" aria-label="优惠值" placeholder="金额/折扣" class="el-input__inner">
+            </td>
+            <td class="px-3 py-2 text-center">
+                <button type="button" aria-label="删除规则" onclick="this.closest('tr').remove()" class="text-[#f56c6c] text-[13px] hover:text-[#f78989]"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    function toggleRuleValueInput(selectEl) {
+        const row = selectEl.closest('tr');
+        const inputEl = row.querySelector('input');
+        const type = selectEl.value;
+
+        if (type === 'FREE' || type === 'HALF') {
+            inputEl.disabled = true;
+            inputEl.value = '';
+            inputEl.placeholder = '-';
+            inputEl.style.backgroundColor = '#f5f7fa';
+        } else {
+            inputEl.disabled = false;
+            inputEl.placeholder = type === 'MINUS' ? '金额' : '0.1-0.9';
+            inputEl.style.backgroundColor = '#fff';
+        }
+    }
+
+    let allPromoters = [];
+    let currentActivityId = null;
+    let allActivityLogs = [];
+
+    function renderPromoterList(filter = '') {
+        const tbody = document.getElementById('distributeListBody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+
+        const filtered = allPromoters.filter(p => p.name.includes(filter) || p.phone.includes(filter));
+
+        filtered.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="px-3 py-2 text-center"><input type="checkbox" aria-label="选择推广员" name="promoterId" value="${p.id}" class="cursor-pointer"></td>
+                <td class="px-3 py-2 font-medium text-[#303133]">${p.name}</td>
+                <td class="px-3 py-2 text-[#909399]">${p.phone}</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 bg-[#f4f4f5] text-[#909399] rounded text-[12px]">${p.role}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function filterPromoters() {
+        renderPromoterList(document.getElementById('promoterSearch').value);
+    }
+
+    function toggleAllPromoters(source) {
+        const checkboxes = document.getElementsByName('promoterId');
+        for(let i=0; i<checkboxes.length; i++) {
+            checkboxes[i].checked = source.checked;
+        }
+    }
+
+    function openDistributeModal(activityName) {
+        const list = document.querySelectorAll('#activityListBody tr');
+        const target = Array.from(list).find(tr => tr.innerText.includes(activityName || ''));
+        currentActivityId = target ? target.getAttribute('data-id') : currentActivityId;
+        document.getElementById('distributeActivityName').innerText = activityName || '优惠券活动';
+        document.getElementById('distributeModal').classList.remove('hidden');
+        document.getElementById('distributeModal').classList.add('flex');
+        document.getElementById('promoterSearch').value = '';
+        renderPromoterList();
+    }
+
+    function closeDistributeModal() {
+        document.getElementById('distributeModal').classList.add('hidden');
+        document.getElementById('distributeModal').classList.remove('flex');
+    }
+
+    async function submitDistribution() {
+        const selected = document.querySelectorAll('input[name="promoterId"]:checked');
+        const count = document.getElementById('distributeCount').value;
+        if (selected.length === 0) return alert('请至少选择一名发放对象');
+        if (!count || count <= 0) return alert('请输入有效的发放数量');
+        try {
+            const msg = await iiqeApi.post(`/system/activity/${currentActivityId || 1}/coupon/distribute?count=${encodeURIComponent(count)}`, {});
+            alert(msg || `成功向 ${selected.length} 名成员，每人发放 ${count} 张优惠券`);
+            closeDistributeModal();
+            loadActivityStats();
+            loadActivityLogs();
+        } catch (e) {
+            alert(e.message || '发券失败');
+        }
+    }
+
+    function mapType(v) {
+        if (v === '老带新邀请' || v === 'INVITE') return 'invite';
+        if (v === '渠道发券' || v === 'COUPON') return 'coupon';
+        return undefined;
+    }
+
+    function mapStatus(v) {
+        if (v === '进行中') return 'running';
+        if (v === '已结束') return 'ended';
+        return undefined;
+    }
+
+    function renderActivityList(rows) {
+        const body = document.getElementById('activityListBody');
+        body.innerHTML = (rows || []).map(row => {
+            const typeName = row.type === 'invite' ? '老带新' : '渠道券';
+            const statusName = row.status === 'running' ? '进行中' : row.status === 'ended' ? '已结束' : row.status;
+            return `<tr data-id="${row.id}">
+                <td class="pl-[20px] font-medium text-[#303133]">${row.name || '-'}</td>
+                <td class="text-center"><span class="bg-[#ecf5ff] text-[#409eff] border border-[#d9ecff] px-2 py-0.5 rounded text-[12px]">${typeName}</span></td>
+                <td class="text-center"><span class="bg-[#f0f9eb] text-[#67c23a] border border-[#e1f3d8] px-2 py-0.5 rounded text-[12px]">${statusName}</span></td>
+                <td class="text-center">${row.participants || 0}</td>
+                <td class="text-[12px] text-[#909399]">${row.startTime || '-'} ~ ${row.endTime || '-'}</td>
+                <td class="text-center space-x-2">
+                    <button class="el-button el-button--text" onclick="editActivity(${row.id}, '${(row.name || '').replace(/'/g, "\\'")}', '${row.type || ''}', '${row.status || ''}', '${row.startTime || ''}', '${row.endTime || ''}')"><i class="fas fa-edit mr-1"></i>编辑</button>
+                    <button class="el-button el-button--text text-[#e6a23c]" onclick="currentActivityId=${row.id};openDistributeModal('${(row.name || '').replace(/'/g, "\\'")}')"><i class="fas fa-ticket-alt mr-1"></i>发券</button>
+                    <button class="el-button el-button--text" onclick="switchTab('stats');currentActivityId=${row.id};loadActivityLogs();"><i class="fas fa-chart-line mr-1"></i>数据</button>
+                </td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="6" class="text-center py-6 text-[#909399]">暂无活动</td></tr>';
+    }
+
+    async function loadActivities() {
+        const type = mapType(document.getElementById('activityTypeFilter').value);
+        const status = mapStatus(document.getElementById('activityStatusFilter').value);
+        const rows = await iiqeApi.get('/system/activity/list', { type, status });
+        renderActivityList(Array.isArray(rows) ? rows : []);
+    }
+
+    async function loadActivityStats() {
+        const stats = await iiqeApi.get('/system/activity/stats');
+        document.getElementById('statTotalParticipants').textContent = stats.totalParticipants ?? 0;
+        document.getElementById('statNewUsers').textContent = stats.newUsers ?? 0;
+        document.getElementById('statCouponCount').textContent = stats.couponCount ?? 0;
+        document.getElementById('statConversionRate').textContent = stats.conversionRate ?? '0%';
+    }
+
+    function renderActivityLogs(rows) {
+        const key = (document.getElementById('activityLogKeyword').value || '').trim();
+        const type = document.getElementById('activityLogType').value || '';
+        const filtered = (rows || []).filter(r => (!key || String(r.promoter || '').includes(key) || String(r.targetUser || '').includes(key)) && (!type || String(r.eventName || '').toUpperCase().includes(type)));
+        const body = document.getElementById('activityLogBody');
+        body.innerHTML = filtered.map(row => `<tr>
+            <td class="pl-[20px] text-[#909399]">${row.eventTime || '-'}</td>
+            <td>${row.activityId || '-'}</td>
+            <td>${row.promoter || '-'}</td>
+            <td>${row.targetUser || '-'}</td>
+            <td><span class="bg-[#ecf5ff] text-[#409eff] px-2 py-0.5 rounded text-[12px]">${row.eventName || '-'}</span></td>
+            <td class="text-[#67c23a]">${row.status || '-'} ${row.reward ? `(${row.reward})` : ''}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="text-center py-6 text-[#909399]">暂无日志</td></tr>';
+    }
+
+    async function loadActivityLogs() {
+        const rows = await iiqeApi.get('/system/activity/logs', { activityId: currentActivityId || undefined });
+        allActivityLogs = Array.isArray(rows) ? rows : [];
+        renderActivityLogs(allActivityLogs);
+    }
+
+    function editActivity(id, name, type, status, startTime, endTime) {
+        currentActivityId = id;
+        switchTab('create');
+        document.getElementById('activityName').value = name || '';
+        document.getElementById('activityType').value = type === 'invite' ? 'INVITE' : 'COUPON';
+        document.getElementById('startDate').value = startTime || '';
+        document.getElementById('endDate').value = endTime || '';
+        toggleActivityFields();
+    }
+
+    async function submitActivity() {
+        const body = {
+            name: document.getElementById('activityName').value,
+            type: mapType(document.getElementById('activityType').value),
+            status: 'running',
+            startTime: document.getElementById('startDate').value,
+            endTime: document.getElementById('endDate').value,
+            configText: JSON.stringify({ memberScope: document.getElementById('memberScope').value, limit: document.getElementById('participationLimit').value || 0 })
+        };
+        if (!body.name) return alert('请填写活动名称');
+        if (currentActivityId) await iiqeApi.put(`/system/activity/${currentActivityId}`, body);
+        else await iiqeApi.post('/system/activity', body);
+        currentActivityId = null;
+        switchTab('list');
+        await loadActivities();
+        await loadActivityStats();
+        await loadActivityLogs();
+    }
+
+    async function loadPromoters() {
+        const rows = await iiqeApi.get('/system/activity/promoter/list', { keyword: '' });
+        allPromoters = Array.isArray(rows) ? rows : [];
+        renderPromoterList();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleActivityFields();
+        document.getElementById('btnSearchActivity').addEventListener('click', () => loadActivities().catch(e => alert(e.message || '加载失败')));
+        document.getElementById('btnSaveActivity').addEventListener('click', () => submitActivity().catch(e => alert(e.message || '保存失败')));
+        document.getElementById('btnQueryActivityLogs').addEventListener('click', () => renderActivityLogs(allActivityLogs));
+        document.getElementById('btnExportActivityLogs').addEventListener('click', () => iiqeApi.download('/system/activity/logs/export', { activityId: currentActivityId || undefined }));
+        loadActivities().catch(e => alert(e.message || '加载失败'));
+        loadActivityStats().catch(e => alert(e.message || '加载失败'));
+        loadActivityLogs().catch(e => alert(e.message || '加载失败'));
+        loadPromoters().catch(e => alert(e.message || '加载失败'));
+    });
+</script>
+
+<!-- 发券弹窗 (Modal) -->
+<div id="distributeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded shadow-xl w-full max-w-[600px] overflow-hidden flex flex-col">
+        <div class="px-[20px] py-[15px] border-b border-[#ebeef5] flex justify-between items-center">
+            <h3 class="text-[16px] font-bold text-[#303133]">批量发放优惠券</h3>
+            <button onclick="closeDistributeModal()" aria-label="关闭弹窗" class="text-[#909399] hover:text-[#f56c6c]"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="p-[20px]">
+            <div class="flex justify-between items-end mb-4">
+                <div>
+                    <p class="text-[12px] text-[#909399] mb-1">当前活动</p>
+                    <p id="distributeActivityName" class="text-[16px] font-bold text-[#1890ff]"></p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-[13px] text-[#606266]">每人发放</span>
+                    <input type="number" aria-label="发放数量" id="distributeCount" value="10" min="1" class="el-input__inner w-[80px]">
+                    <span class="text-[13px] text-[#606266]">张</span>
+                </div>
+            </div>
+            <div class="mb-2 flex justify-between items-center">
+                <span class="text-[13px] text-[#303133] font-bold">选择人员</span>
+                <input type="text" id="promoterSearch" aria-label="搜索成员姓名或手机号" onkeyup="filterPromoters()" placeholder="搜索姓名/手机号" class="el-input__inner w-[200px]">
+            </div>
+            <div class="border border-[#ebeef5] max-h-[250px] overflow-y-auto">
+                <table class="w-full text-left el-table text-[13px]">
+                    <thead class="bg-[#f5f7fa] sticky top-0">
+                        <tr>
+                            <th class="px-3 py-2 text-center w-[50px]"><input type="checkbox" aria-label="全选推广员" onclick="toggleAllPromoters(this)" class="cursor-pointer"></th>
+                            <th class="px-3 py-2">成员姓名</th>
+                            <th class="px-3 py-2">手机号</th>
+                            <th class="px-3 py-2">角色</th>
+                        </tr>
+                    </thead>
+                    <tbody id="distributeListBody" class="divide-y divide-[#ebeef5]">
+                        <!-- JS 填充 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="px-[20px] py-[15px] bg-[#f5f7fa] border-t border-[#ebeef5] flex justify-end space-x-3">
+            <button onclick="closeDistributeModal()" class="el-button">取消</button>
+            <button onclick="submitDistribution()" class="el-button el-button--primary">确认发券</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
